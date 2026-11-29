@@ -1,0 +1,153 @@
+# CI/CD DevSecOps do donation-service
+# testes + lint -> SAST + SCA -> build -> scan da imagem -> push no ECR -> atualiza o repo GitOps
+name: CI donation-service
+
+on:
+  push:
+    branches: [main, develop]
+    paths:
+      - "donation-service/**"
+      - ".github/workflows/ci-donation-service.yml"
+  pull_request:
+    paths:
+      - "donation-service/**"
+      - ".github/workflows/ci-donation-service.yml"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ci-donation-service-${{ github.ref }}
+  cancel-in-progress: true
+
+env:
+  SERVICE: donation-service
+  AWS_REGION: us-east-1
+
+jobs:
+  test-lint:
+    name: Testes e lint
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: donation-service
+    steps:
+      - uses: actions/checkout@v7
+
+      - uses: actions/setup-go@v7
+        with:
+          go-version-file: donation-service/go.mod
+          cache-dependency-path: donation-service/go.sum
+
+      - name: Lint (gofmt)
+        run: test -z "$(gofmt -l .)" || { gofmt -l .; echo "::error::Arquivos fora do padrão gofmt"; exit 1; }
+
+      - name: Lint (go vet)
+        run: go vet ./...
+
+      - name: Testes (go test)
+        run: go test -race -count=1 ./...
+
+  security:
+    name: SAST e SCA
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: donation-service
+    steps:
+      - uses: actions/checkout@v7
+
+      - uses: actions/setup-go@v7
+        with:
+          go-version-file: donation-service/go.mod
+          cache-dependency-path: donation-service/go.sum
+
+      - name: SAST (gosec)
+        run: |
+          go install github.com/securego/gosec/v2/cmd/gosec@v2.30.0
+          gosec -severity medium -confidence medium ./...
+
+      - name: SCA de dependências e segredos (Trivy fs)
+        uses: aquasecurity/trivy-action@v0.36.0
+        with:
+          scan-type: fs
+          scan-ref: donation-service
+          scanners: vuln,secret
+          severity: CRITICAL
+          ignore-unfixed: true
+          exit-code: "1"
+
+  build:
+    name: Build, scan da imagem e deploy
+    needs: [test-lint, security]
+    runs-on: ubuntu-latest
+    env:
+      # Push e deploy só em push na main/develop e quando a infra existir
+      # (variável de repositório ENABLE_DEPLOY=true).
+      DEPLOY: ${{ github.event_name == 'push' && (github.ref == 'refs/heads/main' || github.ref == 'refs/heads/develop') && vars.ENABLE_DEPLOY == 'true' }}
+    steps:
+      - uses: actions/checkout@v7
+
+      - name: Build da imagem
+        run: docker build -t "$SERVICE:$GITHUB_SHA" "$SERVICE"
+
+      - name: Scan da imagem (Trivy)
+        uses: aquasecurity/trivy-action@v0.36.0
+        with:
+          scan-type: image
+          image-ref: ${{ env.SERVICE }}:${{ github.sha }}
+          severity: CRITICAL
+          ignore-unfixed: true
+          exit-code: "1"
+
+      - name: Credenciais AWS (Academy)
+        if: env.DEPLOY == 'true'
+        uses: aws-actions/configure-aws-credentials@v6
+        with:
+          aws-access-key-id: ${{ secrets.AWS_ACCESS_KEY_ID }}
+          aws-secret-access-key: ${{ secrets.AWS_SECRET_ACCESS_KEY }}
+          aws-session-token: ${{ secrets.AWS_SESSION_TOKEN }}
+          aws-region: ${{ env.AWS_REGION }}
+
+      - name: Login no ECR
+        id: ecr
+        if: env.DEPLOY == 'true'
+        uses: aws-actions/amazon-ecr-login@v2
+
+      - name: Push da imagem (tag = SHA do commit)
+        id: push
+        if: env.DEPLOY == 'true'
+        run: |
+          IMAGE="${{ steps.ecr.outputs.registry }}/solidarytech/$SERVICE:$GITHUB_SHA"
+          docker tag "$SERVICE:$GITHUB_SHA" "$IMAGE"
+          docker push "$IMAGE"
+          echo "image=$IMAGE" >> "$GITHUB_OUTPUT"
+
+      - name: Checkout do repo GitOps
+        if: env.DEPLOY == 'true'
+        uses: actions/checkout@v7
+        with:
+          repository: ${{ github.repository_owner }}/solidarytech-gitops
+          ref: ${{ vars.GITOPS_BRANCH || 'main' }}
+          token: ${{ secrets.GITOPS_TOKEN }}
+          path: gitops
+          fetch-depth: 0
+
+      - name: Atualizar a imagem no manifesto (ArgoCD faz o deploy)
+        if: env.DEPLOY == 'true'
+        working-directory: gitops
+        env:
+          IMAGE: ${{ steps.push.outputs.image }}
+        run: |
+          FILE="apps/$SERVICE/deployment.yaml"
+          test -f "$FILE" || { echo "::error::$FILE não existe no repo GitOps"; exit 1; }
+          yq -i '(.spec.template.spec.containers[] | select(.name == strenv(SERVICE))).image = strenv(IMAGE)' "$FILE"
+          git config user.name "github-actions[bot]"
+          git config user.email "41898283+github-actions[bot]@users.noreply.github.com"
+          git add "$FILE"
+          if git diff --cached --quiet; then echo "Imagem já atualizada"; exit 0; fi
+          git commit -m "deploy($SERVICE): ${GITHUB_SHA::7}"
+          # Os 3 pipelines podem escrever ao mesmo tempo: tenta de novo com rebase.
+          for i in 1 2 3; do git pull --rebase && git push && exit 0; sleep 5; done
+          exit 1
