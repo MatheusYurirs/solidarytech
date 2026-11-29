@@ -40,3 +40,9 @@ variable "replicate_source_db" {
   type        = string
   default     = null
 }
+
+variable "kms_key_id" {
+  description = "Réplica cross-region criptografada: ARN da chave KMS na região de destino."
+  type        = string
+  default     = null
+}

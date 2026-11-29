@@ -34,7 +34,7 @@ variable "db_password" {
 
 variable "kubernetes_version" {
   type    = string
-  default = "1.33"
+  default = "1.35"
 }
 
 variable "node_instance_types" {
