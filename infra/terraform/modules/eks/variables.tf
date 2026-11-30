@@ -6,7 +6,7 @@ variable "tags" { type = map(string) }
 variable "kubernetes_version" {
   description = "Usar versão em standard support: versões antigas cobram 'extended support' (FinOps)."
   type        = string
-  default     = "1.33"
+  default     = "1.35"
 }
 
 variable "instance_types" {

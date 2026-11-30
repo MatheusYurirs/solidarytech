@@ -26,6 +26,7 @@ resource "aws_db_instance" "this" {
   allocated_storage = var.allocated_storage
   storage_type      = "gp3"
   storage_encrypted = true
+  kms_key_id        = var.kms_key_id
 
   # Réplica herda banco/usuário da origem: esses campos não podem ser enviados.
   db_name  = local.is_replica ? null : var.db_name

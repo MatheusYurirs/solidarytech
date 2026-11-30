@@ -3,6 +3,12 @@
 
 data "aws_caller_identity" "current" {}
 
+# Chave gerenciada do RDS na região deste ambiente. Necessária quando o donation-db
+# é réplica cross-region de um banco criptografado (standby).
+data "aws_kms_key" "rds" {
+  key_id = "alias/aws/rds"
+}
+
 module "network" {
   source       = "../network"
   project_name = var.project_name
@@ -50,6 +56,7 @@ module "donation_db" {
   multi_az                   = var.donation_multi_az
   backup_retention_days      = 7
   replicate_source_db        = var.donation_db_source_arn
+  kms_key_id                 = var.donation_db_source_arn != null ? data.aws_kms_key.rds.arn : null
 }
 
 module "dynamodb" {
