@@ -39,6 +39,7 @@ func initTelemetry() (func(context.Context) error, error) {
 
 	res, err := resource.New(
 		context.Background(),
+		resource.WithFromEnv(),
 		resource.WithAttributes(
 			attribute.String("service.name", "donation-service"),
 		),

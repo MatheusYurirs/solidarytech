@@ -19,6 +19,18 @@ Requisito do PDF só conta se estiver demonstrado no vídeo ou no relatório: gu
 - [x] Scripts: `infra-up.sh`, `dr-standby-up.sh`, `check-tags.sh`, `setup-backend.sh`
 - [x] `terraform validate` e `fmt` OK nos dois ambientes (**nada foi aplicado na AWS ainda**)
 
+**Etapa 3 — CI/CD DevSecOps**
+- [x] 3 workflows em `.github/workflows/`: testes + lint → SAST/SCA → build → Trivy na imagem → push no ECR
+  - Python: flake8, pytest, bandit, Trivy fs. Go: gofmt, go vet, go test -race, gosec, Trivy fs (sem golangci-lint)
+  - Falha em vulnerabilidade CRITICAL (Trivy fs e imagem)
+- [x] Último passo do CI: `yq` troca a imagem em `apps/<serviço>/deployment.yaml` do repo gitops (com retry/rebase)
+- [x] `scripts/k8s-bootstrap.sh`: kubeconfig, ArgoCD (Helm), credencial do repo, Secrets a partir do Terraform e root app
+- [x] `scripts/up.sh` (subida única: infra + bootstrap) e `scripts/down.sh` (apaga o NLB antes do `terraform destroy`)
+
+**Etapa 4 — Observabilidade (PDF p.3–4)**
+- [x] Conta New Relic e secret da license key (base: `setup-newrelic.sh` da Fase 4)
+- [x] Confirmar traces distribuídos e Service Map no New Relic
+
 ## 🔲 Falta
 
 **Antes de tudo**
@@ -27,18 +39,6 @@ Requisito do PDF só conta se estiver demonstrado no vídeo ou no relatório: gu
 - [ ] `bash scripts/infra-up.sh primary` (apply; avisar o grupo, gasta crédito)
 - [ ] Confirmar que a versão do EKS (hoje `1.33`, em `modules/eks/variables.tf`) está em standard support
 
-**Etapa 3 — CI/CD DevSecOps (PDF p.3)**
-- [ ] 3 workflows em `.github/workflows/` (base: `entregues-fase-4/.../workflows`):
-  test → lint → SAST/SCA → build → Trivy → push no ECR
-  - Python: flake8, bandit, Trivy fs. Go: golangci-lint, gosec, Trivy fs
-  - Falhar em vulnerabilidade CRITICAL
-- [ ] Último passo do CI: atualizar a tag da imagem no repo `solidarytech-gitops`
-- [ ] Secrets do GitHub (credenciais do Academy mudam a cada sessão) e token de escrita no repo gitops
-- [ ] Script único de subida, no estilo `run-all.sh` da Fase 4
-
-**Etapa 4 — Observabilidade (PDF p.3–4)**
-- [ ] Conta New Relic e secret da license key (base: `setup-newrelic.sh` da Fase 4)
-- [ ] Confirmar traces distribuídos e Service Map no New Relic
 
 **Etapa 5 — SRE (PDF p.4)**
 - [ ] `docs/sre/`: ≥2 SLIs e SLOs do `donation-service` (latência e taxa de erro), mais definição de SLA

@@ -83,9 +83,9 @@ jobs:
     needs: [test-lint, security]
     runs-on: ubuntu-latest
     env:
-      # Push e deploy só em push na main/develop e quando a infra existir
+      # Push e deploy só em push (ou Run workflow) na main/develop e quando a infra existir
       # (variável de repositório ENABLE_DEPLOY=true).
-      DEPLOY: ${{ github.event_name == 'push' && (github.ref == 'refs/heads/main' || github.ref == 'refs/heads/develop') && vars.ENABLE_DEPLOY == 'true' }}
+      DEPLOY: ${{ (github.event_name == 'push' || github.event_name == 'workflow_dispatch') && (github.ref == 'refs/heads/main' || github.ref == 'refs/heads/develop') && vars.ENABLE_DEPLOY == 'true' }}
     steps:
       - uses: actions/checkout@v7
 
