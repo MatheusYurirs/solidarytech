@@ -14,7 +14,7 @@ mkdir -p "$ROOT/.secrets"
 if [ -z "${TF_VAR_db_password:-}" ]; then
   if [ ! -s "$ROOT/.secrets/db_password" ]; then
     # Sem caracteres que o RDS rejeita (/ @ " espaço).
-    LC_ALL=C tr -dc 'A-Za-z0-9' </dev/urandom | head -c 24 > "$ROOT/.secrets/db_password"
+    { LC_ALL=C tr -dc 'A-Za-z0-9' </dev/urandom | head -c 24 > "$ROOT/.secrets/db_password"; } || true  # SIGPIPE do tr é esperado
   fi
   export TF_VAR_db_password="$(cat "$ROOT/.secrets/db_password")"
 fi

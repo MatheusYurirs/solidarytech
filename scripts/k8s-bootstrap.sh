@@ -101,7 +101,7 @@ else
 fi
 mkdir -p "$ROOT/.secrets"
 if [ ! -s "$ROOT/.secrets/grafana_admin_password" ]; then
-  LC_ALL=C tr -dc 'A-Za-z0-9' </dev/urandom | head -c 20 > "$ROOT/.secrets/grafana_admin_password"
+  { LC_ALL=C tr -dc 'A-Za-z0-9' </dev/urandom | head -c 20 > "$ROOT/.secrets/grafana_admin_password"; } || true  # SIGPIPE do tr é esperado
 fi
 kubectl -n observability create secret generic grafana-admin \
   --from-literal=admin-user=admin \
