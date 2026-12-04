@@ -17,7 +17,9 @@ Requisito do PDF só conta se estiver demonstrado no vídeo ou no relatório: gu
 - [x] Tags FinOps obrigatórias com validação no código (Project, Environment, CostCenter)
 - [x] Ambientes `primary` (us-east-1) e `standby` (us-west-2) (`infra/terraform/envs/`)
 - [x] Scripts: `infra-up.sh`, `dr-standby-up.sh`, `check-tags.sh`, `setup-backend.sh`
-- [x] `terraform validate` e `fmt` OK nos dois ambientes (**nada foi aplicado na AWS ainda**)
+- [x] `terraform validate` e `fmt` OK nos dois ambientes
+- [x] EKS 1.35 (standard support até mar/2027) e chave KMS da réplica cross-region (PR #1)
+- [x] Primary aplicado na AWS em 02/12 (`up.sh`), deploy completo pelo CI e derrubado em seguida (`down.sh`)
 
 **Etapa 3 — CI/CD DevSecOps**
 - [x] 3 workflows em `.github/workflows/`: testes + lint → SAST/SCA → build → Trivy na imagem → push no ECR
@@ -33,16 +35,12 @@ Requisito do PDF só conta se estiver demonstrado no vídeo ou no relatório: gu
 
 ## 🔲 Falta
 
-**Antes de tudo**
-- [ ] Renovar a sessão do AWS Academy (`aws configure`)
-- [ ] `terraform plan` real do primary e revisão
-- [ ] `bash scripts/infra-up.sh primary` (apply; avisar o grupo, gasta crédito)
-- [ ] Confirmar que a versão do EKS (hoje `1.33`, em `modules/eks/variables.tf`) está em standard support
-
-
 **Etapa 5 — SRE (PDF p.4)**
-- [ ] `docs/sre/`: ≥2 SLIs e SLOs do `donation-service` (latência e taxa de erro), mais definição de SLA
-- [ ] Parágrafo de MTTR para o relatório
+- [x] `docs/sre/README.md`: 2 SLIs (disponibilidade e latência), SLOs (99,5% e 95% ≤ 300 ms), SLA (99,0%) e política de error budget
+- [x] Seção de MTTR para o relatório (`docs/sre/README.md`, seção 6)
+- [x] Recording rules, alertas de burn rate e dashboard de SLO no repo gitops
+- [ ] Validar no cluster: dashboard com dados reais (teste de carga) e alerta disparando (falha controlada)
+- [ ] Prints da seção 8 do `docs/sre/README.md` em `docs/evidencias/`
 
 **Etapa 6 — FinOps (PDF p.4)**
 - [ ] `docs/finops/`: forecast mensal de custo e ≥1 recomendação de otimização
