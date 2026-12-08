@@ -13,3 +13,9 @@ variable "donation_db_source_arn" {
   type        = string
   default     = null
 }
+
+variable "promote_donation_db" {
+  description = "Failover: true promove a réplica (TF_VAR_promote_donation_db=true, usado pelo scripts/dr-failover.sh)."
+  type        = bool
+  default     = false
+}

@@ -41,6 +41,12 @@ variable "replicate_source_db" {
   default     = null
 }
 
+variable "promote_replica" {
+  description = "DR (failover): true promove a réplica a banco independente, com escrita. O provider chama PromoteReadReplica."
+  type        = bool
+  default     = false
+}
+
 variable "kms_key_id" {
   description = "Réplica cross-region criptografada: ARN da chave KMS na região de destino."
   type        = string

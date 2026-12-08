@@ -1,64 +1,74 @@
-# Checklist — repo `solidarytech` (código, infra, pipelines, documentos)
+# Checklist: repo `solidarytech` (código, infra, pipelines, documentos)
 
 Os manifestos Kubernetes, ArgoCD e observabilidade estão no checklist do repo `solidarytech-gitops`.
 Requisito do PDF só conta se estiver demonstrado no vídeo ou no relatório: guarde prints em `docs/evidencias/`.
 
+Resumo: ✅ Etapas 1 a 6 e 8 (código) · 🔲 Etapas 7 e 9 · 🔲 Teste funcional na AWS
+
 ## ✅ Feito
 
-**Etapa 1 — Fundação local**
+**Etapa 1: Fundação local**
 - [x] Dockerfiles multi-stage, usuário não-root (`*-service/Dockerfile`)
 - [x] `docker-compose.yml` (2 Postgres + DynamoDB local), testado ponta a ponta
 - [x] Testes unitários (ngo 5, volunteer 5, donation 6) e lint (flake8, bandit, go vet)
 - [x] Instrumentação OpenTelemetry nos 3 serviços (`telemetry.py`, `telemetry.go`)
-- [x] Bugs do código fornecido corrigidos: `go.mod` inválido, import sem uso, import do boto3, libs com CVE (detalhes em `docs/evidencias/etapa1-local.md`)
+- [x] Bugs do código fornecido corrigidos (detalhes em `docs/evidencias/etapa1-local.md`)
 
-**Etapa 2 — Terraform**
+**Etapa 2: Terraform**
 - [x] Módulos `network`, `eks`, `rds`, `dynamodb`, `sqs`, `ecr` e a composição `platform` (`infra/terraform/modules/`)
 - [x] Tags FinOps obrigatórias com validação no código (Project, Environment, CostCenter)
 - [x] Ambientes `primary` (us-east-1) e `standby` (us-west-2) (`infra/terraform/envs/`)
-- [x] Scripts: `infra-up.sh`, `dr-standby-up.sh`, `check-tags.sh`, `setup-backend.sh`
-- [x] `terraform validate` e `fmt` OK nos dois ambientes
-- [x] EKS 1.35 (standard support até mar/2027) e chave KMS da réplica cross-region (PR #1)
+- [x] EKS 1.35 (standard support até mar/2027) e chave KMS da réplica cross-region
 - [x] Primary aplicado na AWS em 02/12 (`up.sh`), deploy completo pelo CI e derrubado em seguida (`down.sh`)
 
-**Etapa 3 — CI/CD DevSecOps**
-- [x] 3 workflows em `.github/workflows/`: testes + lint → SAST/SCA → build → Trivy na imagem → push no ECR
-  - Python: flake8, pytest, bandit, Trivy fs. Go: gofmt, go vet, go test -race, gosec, Trivy fs (sem golangci-lint)
-  - Falha em vulnerabilidade CRITICAL (Trivy fs e imagem)
-- [x] Último passo do CI: `yq` troca a imagem em `apps/<serviço>/deployment.yaml` do repo gitops (com retry/rebase)
-- [x] `scripts/k8s-bootstrap.sh`: kubeconfig, ArgoCD (Helm), credencial do repo, Secrets a partir do Terraform e root app
-- [x] `scripts/up.sh` (subida única: infra + bootstrap) e `scripts/down.sh` (apaga o NLB antes do `terraform destroy`)
+**Etapa 3: CI/CD DevSecOps**
+- [x] 3 workflows: testes + lint → SAST/SCA (bandit/gosec + Trivy fs) → build → Trivy na imagem → ECR → atualiza o repo GitOps
+- [x] Falha em vulnerabilidade CRITICAL (Trivy fs e imagem)
+- [x] `scripts/k8s-bootstrap.sh` (ArgoCD, Secrets a partir do Terraform, root app), `scripts/up.sh` e `scripts/down.sh`
 
-**Etapa 4 — Observabilidade (PDF p.3–4)**
-- [x] Conta New Relic e secret da license key (base: `setup-newrelic.sh` da Fase 4)
-- [x] Confirmar traces distribuídos e Service Map no New Relic
+**Etapa 4: Observabilidade**
+- [x] New Relic (license key via Secret, nunca no Git), traces distribuídos e Service Map confirmados
+
+**Etapa 5: SRE (PDF p.4)** (branches `docs/sre-slo` e `feat/sre-slo` mergeados em `develop`)
+- [x] `docs/sre/README.md`: 2 SLIs, SLOs (99,5% e 95% ≤ 300 ms), SLA 99,0%, error budget, MTTR
+- [x] Recording rules, alertas multi-burn-rate e dashboard de SLO (20 painéis) no gitops
+- [ ] Prints da seção 8 do `docs/sre/README.md` (entram no teste funcional na AWS)
+
+**Etapa 6: FinOps (PDF p.4)**: `docs/finops/README.md`
+- [x] Política de tags documentada (Terraform, launch template, NLB e labels dos pods)
+- [x] Forecast mensal: ≈ US$ 440/mês (primário 267 + standby 173), cenários e projeção anual
+- [x] 6 recomendações com economia estimada (Graviton, Savings Plans, pilot light, prefix delegation, Spot...)
+- [x] Recomendação já implementada: VPC Gateway Endpoint S3 gratuito (`modules/network`), pull do ECR sem custo de NAT
+- [x] `scripts/load-test.sh`: tráfego realista nos 3 serviços (serve também para o SLO e o HPA)
+- [x] `scripts/rightsizing.py`: uso real (Prometheus) x requests/limits → valores sugeridos em Markdown
+- [x] Medição preliminar local: donation superdimensionado; volunteer perto do request de memória
+
+**Etapa 8: DR, opção B (PDF p.5)**: `docs/dr/README.md`
+- [x] PCN executivo: RPO ≤ 5 min e RTO ≤ 60 min para doações, cenários, papéis, comunicação, testes e riscos aceitos
+- [x] `scripts/dr-standby-up.sh`: espelho em us-west-2 com 1 comando (réplica do donation-db + ECR replicado)
+- [x] `scripts/dr-failover.sh`: promove a réplica **via Terraform** (`promote_donation_db`), escala nós, GitOps no standby, smoke test e tempo total (RTO medido)
+- [x] O ARN da réplica fica no state do standby: o failover não depende do state de us-east-1
+- [x] `infra-up.sh standby` não promove a réplica sem querer e respeita um failover já feito
+- [x] `k8s-bootstrap.sh standby` usa o `root-standby.yaml` do GitOps (imagens do ECR de us-west-2)
 
 ## 🔲 Falta
 
-**Etapa 5 — SRE (PDF p.4)**
-- [x] `docs/sre/README.md`: 2 SLIs (disponibilidade e latência), SLOs (99,5% e 95% ≤ 300 ms), SLA (99,0%) e política de error budget
-- [x] Seção de MTTR para o relatório (`docs/sre/README.md`, seção 6)
-- [x] Recording rules, alertas de burn rate e dashboard de SLO no repo gitops
-- [ ] Validar no cluster: dashboard com dados reais (teste de carga) e alerta disparando (falha controlada)
-- [ ] Prints da seção 8 do `docs/sre/README.md` em `docs/evidencias/`
+**Etapa 7: ITSM/AIOps (PDF p.5)**
+- [ ] Ativar Applied Intelligence no New Relic (detecção de anomalias) e print das anomalias detectadas
+- [ ] `docs/itsm/`: diagrama do ciclo de vida do incidente (detecção AIOps/alerta → triagem → resposta → post-mortem → comunicação). Pode reaproveitar os papéis e o fluxo de `docs/dr/README.md` (seção 5) e `docs/sre/README.md` (seção 5)
 
-**Etapa 6 — FinOps (PDF p.4)**
-- [ ] `docs/finops/`: forecast mensal de custo e ≥1 recomendação de otimização
-- [ ] Rodar `bash scripts/check-tags.sh` e salvar o print das tags
+**Teste funcional na AWS** (sessão Academy ativa; avisar o grupo, gasta crédito)
+- [ ] `bash scripts/up.sh primary` e rodar os 3 workflows (Actions → Run workflow)
+- [ ] `bash scripts/load-test.sh` (5 min) → dashboards Overview e SLO com dados → prints
+- [ ] `python scripts/rightsizing.py --out docs/evidencias/finops-rightsizing-antes.md` → ajustar `resources` no gitops → rodar de novo (`...-depois.md`)
+- [ ] `bash scripts/check-tags.sh us-east-1` → print
+- [ ] `bash scripts/dr-standby-up.sh` → `bash scripts/check-tags.sh us-west-2` → doação de teste no primário
+- [ ] `bash scripts/dr-failover.sh` → print do tempo total e da doação de teste no standby (prova de RTO e RPO)
+- [ ] `bash scripts/down.sh standby` e `bash scripts/down.sh primary`
 
-**Etapa 7 — ITSM/AIOps (PDF p.5)**
-- [ ] Ativar Applied Intelligence no New Relic
-- [ ] `docs/itsm/`: desenho do ciclo de vida do incidente (detecção, alerta, resposta, post-mortem, comunicação)
-
-**Etapa 8 — DR (PDF p.5)**
-- [ ] `docs/dr/`: PCN executivo com RTO e RPO das doações
-- [ ] Subir o standby (`bash scripts/dr-standby-up.sh`) ou mostrar o `plan`, com evidência
-- [ ] Runbook de failover (promover a réplica do RDS e apontar o app)
-
-**Etapa 9 — Entrega (PDF p.6–7)**
+**Etapa 9: Entrega (PDF p.6–7)**
 - [ ] Vídeo de até 20 min: pitch executivo + demo técnica
-- [ ] Relatório PDF: nomes, RMs, usernames, links e as seções SRE, FinOps, Segurança/DR e ITSM/AIOps
-- [ ] `terraform destroy` ao final, para não gastar crédito
+- [ ] Relatório PDF: nomes, RMs, usernames, links e as seções SRE, FinOps, Segurança/DR e ITSM/AIOps (o conteúdo está em `docs/sre`, `docs/finops`, `docs/dr` e `docs/itsm`)
 
 ## Regras
 1. Sem `kubectl apply` manual e sem recurso criado no console: tudo via Terraform e GitOps.
@@ -69,7 +79,8 @@ Requisito do PDF só conta se estiver demonstrado no vídeo ou no relatório: gu
 ## Rodar local
 ```bash
 docker compose up -d --build     # localhost:8081 (ngo), 8082 (donation), 8083 (volunteer)
-curl localhost:8082/health
+BASE_NGO=http://localhost:8081 BASE_DONATION=http://localhost:8082 BASE_VOLUNTEER=http://localhost:8083 \
+  DURATION=30 bash scripts/load-test.sh
 docker compose down -v
 
 cd ngo-service && pip install -r requirements.txt -r requirements-dev.txt && pytest

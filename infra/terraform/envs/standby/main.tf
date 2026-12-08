@@ -24,6 +24,7 @@ module "platform" {
 
   # Réplica cross-region do banco de doações (dado crítico). null = banco vazio (sem origem).
   donation_db_source_arn = var.donation_db_source_arn
+  donation_db_promote    = var.promote_donation_db
 
   # Imagens chegam por replicação do ECR primário.
   create_ecr = false

@@ -33,7 +33,9 @@ resource "aws_db_instance" "this" {
   username = local.is_replica ? null : "postgres"
   password = local.is_replica ? null : var.password
 
-  replicate_source_db     = var.replicate_source_db
+  # Failover: remover a origem promove a réplica (o banco continua o mesmo, com os dados replicados).
+  # Usuário/senha seguem nulos acima (= sem alteração), pois vêm da origem.
+  replicate_source_db     = var.promote_replica ? null : var.replicate_source_db
   db_subnet_group_name    = var.subnet_group_name
   vpc_security_group_ids  = [aws_security_group.db.id]
   multi_az                = var.multi_az

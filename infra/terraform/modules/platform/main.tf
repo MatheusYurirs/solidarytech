@@ -56,6 +56,7 @@ module "donation_db" {
   multi_az                   = var.donation_multi_az
   backup_retention_days      = 7
   replicate_source_db        = var.donation_db_source_arn
+  promote_replica            = var.donation_db_promote
   kms_key_id                 = var.donation_db_source_arn != null ? data.aws_kms_key.rds.arn : null
 }
 

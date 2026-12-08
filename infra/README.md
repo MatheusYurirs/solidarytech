@@ -19,6 +19,7 @@ infra/terraform/
 ```bash
 bash scripts/infra-up.sh primary     # backend S3 + init + plan + (ENTER) apply
 bash scripts/dr-standby-up.sh        # DR: sobe o espelho em us-west-2 com 1 comando
+bash scripts/dr-failover.sh          # DR: promove a réplica, escala nós, GitOps no standby e mede o RTO
 bash scripts/check-tags.sh           # evidência FinOps: recursos com Project=SolidaryTech
 ```
 
@@ -33,10 +34,13 @@ bash scripts/check-tags.sh           # evidência FinOps: recursos com Project=S
 | Bucket de state por região | O state do standby não depende da região primária |
 | ECR com lifecycle (10 imagens) e replicação | FinOps + imagens disponíveis no standby |
 | SQS com DLQ | Doação não é perdida em falha de consumo |
+| Promoção da réplica via Terraform (`promote_donation_db`) | Failover sem console; o state continua sendo a verdade |
+| ARN da réplica guardado no state do standby | Failover funciona mesmo com o state de us-east-1 inacessível |
+| VPC Gateway Endpoint S3 (gratuito) | Pull de imagens do ECR sem pagar processamento do NAT (FinOps) |
 
 ## Limitações conhecidas (honestas)
-- Failover do banco é manual: promover a réplica (`aws rds promote-read-replica`) e apontar o app. Entra no runbook do PCN.
+- Failover automatizado (`dr-failover.sh`), mas a troca de DNS para o novo NLB é manual (Academy sem Route 53). Runbook em `docs/dr/README.md`.
 - NAT único (não HA por AZ) e donation-db sem Multi-AZ por custo; variável `donation_multi_az` existe e está no forecast.
-- `kubernetes_version = 1.33`: conferir que está em standard support no dia do apply.
+- `kubernetes_version = 1.35` (standard support até mar/2027).
 - DynamoDB do standby nasce vazio (dado de voluntários é Tier 2; PITR cobre corrupção, não perda de região).
-- Nada foi aplicado: validado com `terraform validate` e fmt. `plan`/`apply` exigem sessão AWS Academy ativa.
+- Primary já foi aplicado e destruído pelo grupo (02/12). O standby e o failover ainda não foram executados na AWS.

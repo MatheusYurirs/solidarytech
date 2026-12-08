@@ -69,6 +69,12 @@ variable "donation_db_source_arn" {
   default     = null
 }
 
+variable "donation_db_promote" {
+  description = "DR: true no failover promove a réplica do donation-db (scripts/dr-failover.sh)."
+  type        = bool
+  default     = false
+}
+
 variable "create_ecr" {
   description = "false no standby: os repositórios chegam por replicação do ECR primário."
   type        = bool

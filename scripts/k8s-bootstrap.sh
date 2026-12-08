@@ -12,16 +12,17 @@ GITOPS_DIR="${GITOPS_DIR:-$ROOT/../solidarytech-gitops}"
 ARGOCD_CHART_VERSION="10.20.2"
 NS=solidarytech
 
+# Standby usa o root-standby.yaml: mesmas Applications, imagens da réplica do ECR em us-west-2.
 case "$ENV_NAME" in
-  primary) REGION="${AWS_REGION:-us-east-1}" ;;
-  standby) REGION="${AWS_REGION:-us-west-2}" ;;
+  primary) REGION="${AWS_REGION:-us-east-1}"; ROOT_APP=root.yaml ;;
+  standby) REGION="${AWS_REGION:-us-west-2}"; ROOT_APP=root-standby.yaml ;;
   *) echo "Uso: k8s-bootstrap.sh primary|standby"; exit 1 ;;
 esac
 
 for bin in aws kubectl helm terraform; do
   command -v "$bin" >/dev/null || { echo "!!! '$bin' não encontrado no PATH"; exit 1; }
 done
-[ -f "$GITOPS_DIR/argocd/root.yaml" ] || { echo "!!! Repo GitOps não encontrado em $GITOPS_DIR (defina GITOPS_DIR)"; exit 1; }
+[ -f "$GITOPS_DIR/argocd/$ROOT_APP" ] || { echo "!!! Repo GitOps não encontrado em $GITOPS_DIR (defina GITOPS_DIR)"; exit 1; }
 
 tf_out() { terraform -chdir="$TF_DIR" output -raw "$1"; }
 
@@ -37,7 +38,7 @@ helm upgrade --install argocd argo/argo-cd --version "$ARGOCD_CHART_VERSION" \
   --namespace argocd --create-namespace --wait --timeout 10m
 
 echo "== 3/5 Credencial do repo GitOps"
-GITOPS_URL="$(sed -n 's/^ *repoURL: *//p' "$GITOPS_DIR/argocd/root.yaml" | head -1)"
+GITOPS_URL="$(sed -n 's/^ *repoURL: *//p' "$GITOPS_DIR/argocd/$ROOT_APP" | head -1)"
 if kubectl -n argocd get secret gitops-repo >/dev/null 2>&1; then
   echo "Secret gitops-repo já existe."
 elif [ "$(curl -s -o /dev/null -w '%{http_code}' "${GITOPS_URL%.git}/info/refs?service=git-upload-pack")" = "200" ]; then
@@ -109,9 +110,9 @@ kubectl -n observability create secret generic grafana-admin \
   --dry-run=client -o yaml | kubectl apply -f -
 
 echo "== 5/5 Application raiz (app-of-apps)"
-kubectl apply -f "$GITOPS_DIR/argocd/root.yaml"
+kubectl apply -f "$GITOPS_DIR/argocd/$ROOT_APP"
 
-EXPECTED=$(( $(ls "$GITOPS_DIR"/argocd/apps/*.yaml | wc -l) + 1 ))   # filhas + root
+EXPECTED=$(( $(ls "$GITOPS_DIR"/argocd/apps/*.yaml | grep -vc kustomization.yaml) + 1 ))   # filhas + root
 echo ">>> Aguardando as $EXPECTED Applications (até 10 min)..."
 for _ in $(seq 1 60); do
   kubectl -n argocd get applications 2>/dev/null || true
