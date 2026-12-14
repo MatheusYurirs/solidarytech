@@ -57,7 +57,7 @@ Os dois SLIs vêm das Golden Metrics **Erros** e **Latência** e são expressos 
 
 ```promql
 sum(rate(traces_span_metrics_duration_milliseconds_bucket{service_name="donation-service",
-     span_kind="SPAN_KIND_SERVER", http_request_method="POST", le="300"}[janela]))
+     span_kind="SPAN_KIND_SERVER", http_request_method="POST", le=~"300|300[.]0"}[janela]))
 /
 sum(rate(traces_span_metrics_duration_milliseconds_count{service_name="donation-service",
      span_kind="SPAN_KIND_SERVER", http_request_method="POST"}[janela]))
