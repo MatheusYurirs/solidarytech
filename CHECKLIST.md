@@ -3,7 +3,7 @@
 Os manifestos Kubernetes, ArgoCD e observabilidade estão no checklist do repo `solidarytech-gitops`.
 Requisito do PDF só conta se estiver demonstrado no vídeo ou no relatório: guarde prints em `docs/evidencias/`.
 
-Resumo: ✅ Etapas 1 a 6 e 8 (código) · 🔲 Etapas 7 e 9 · 🔲 Teste funcional na AWS · Branch de trabalho: **só `develop`**
+Resumo: ✅ Etapas 1 a 8 (código e documentos) · 🔲 Etapa 9 · 🔲 Teste funcional na AWS · Branch de trabalho: **só `develop`**
 
 ## 👥 Quem fez o quê (atualizado em 14/12)
 
@@ -15,14 +15,13 @@ Resumo: ✅ Etapas 1 a 6 e 8 (código) · 🔲 Etapas 7 e 9 · 🔲 Teste funcio
 | 4. Observabilidade | | | Prometheus, Loki, Grafana, OTel Collector, New Relic, dashboard Overview |
 | 5. SRE | SLI/SLO/SLA, alertas, dashboard de SLO, MTTR, falha controlada | | |
 | 6. FinOps | | Forecast, recomendações, `load-test.sh`, `rightsizing.py`, endpoint S3 | |
-| 7. ITSM/AIOps | | | |
+| 7. ITSM/AIOps | Ciclo de vida do incidente, severidades, comunicação, post-mortem e roteiro do AIOps | | |
 | 8. DR | | PCN, `dr-failover.sh`, overlay do standby | |
 
 **Onde cada um parou:**
-- **Matheus:** Etapa 5 concluída no código, incluindo a falha controlada da demo (14/12). Falta a evidência no cluster.
+- **Matheus:** Etapas 5 e 7 concluídas no código e nos documentos, incluindo a falha controlada (14/12). Falta a evidência no cluster e ativar o AIOps no New Relic.
 - **Perla:** Etapas 6 e 8 concluídas no código (08/12). Falta a evidência no cluster.
 - **Andrade:** Etapas 3 e 4 concluídas e validadas no cluster (02/12).
-- **Etapa 7 (ITSM/AIOps):** ainda sem responsável.
 
 ## ✅ Feito
 
@@ -72,15 +71,18 @@ Resumo: ✅ Etapas 1 a 6 e 8 (código) · 🔲 Etapas 7 e 9 · 🔲 Teste funcio
 
 ## 🔲 Falta
 
-**Etapa 7: ITSM/AIOps (PDF p.5)** (responsável: a definir)
-- [ ] Ativar Applied Intelligence no New Relic (detecção de anomalias) e print das anomalias detectadas
-- [ ] `docs/itsm/`: diagrama do ciclo de vida do incidente (detecção AIOps/alerta → triagem → resposta → post-mortem → comunicação). Pode reaproveitar os papéis e o fluxo de `docs/dr/README.md` (seção 5) e `docs/sre/README.md` (seção 5)
+**Etapa 7: ITSM/AIOps (PDF p.5)** (responsável: Matheus)
+- [x] `docs/itsm/README.md`: ciclo de vida do incidente (diagrama), severidades, papéis, comunicação aos stakeholders e roteiro do AIOps no New Relic
+- [x] `docs/itsm/postmortem-template.md`: modelo de post-mortem sem culpados, com MTTD e MTTR
+- [ ] Na sessão, **antes** do teste de carga: criar a política e as 3 condições *Anomaly* no New Relic (`docs/itsm/README.md`, seção 7)
+- [ ] Na sessão: print do gráfico de anomalia e do incidente aberto durante a falha controlada
+- [ ] Depois da sessão: post-mortem da falha controlada em `docs/itsm/postmortems/`
 
 **Teste funcional na AWS** (sessão Academy ativa; avisar o grupo, gasta crédito)
 - [x] Falha controlada no `donation-service` (`FAULT_ERROR_PERCENT`, ligada por commit no GitOps). Roteiro em `docs/sre/README.md`, seção 9
 - [ ] **Antes de subir:** definir a conta AWS da demo (a mesma dos secrets do GitHub; os manifestos apontam para o ECR da conta `777704497301`)
 - [ ] `bash scripts/up.sh primary` e rodar os 3 workflows (Actions → Run workflow)
-- [ ] `bash scripts/load-test.sh` (5 min) → dashboards Overview e SLO com dados → prints
+- [ ] `DURATION=1800 bash scripts/load-test.sh` (30 min: dados para o rightsizing e linha de base para o AIOps) → dashboards Overview e SLO com dados → prints
 - [ ] Falha controlada (roteiro da seção 9 do `docs/sre/README.md`) → print do error budget caindo e do alerta `DonationAvailabilityBurnRateFast` em `pending`/`firing` → `git revert` → print do alerta resolvido (MTTR)
 - [ ] `python scripts/rightsizing.py --out docs/evidencias/finops-rightsizing-antes.md` → ajustar `resources` no gitops → rodar de novo (`...-depois.md`)
 - [ ] `bash scripts/check-tags.sh us-east-1` → print
