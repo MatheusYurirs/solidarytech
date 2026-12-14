@@ -151,3 +151,4 @@ jobs:
           # Os 3 pipelines podem escrever ao mesmo tempo: tenta de novo com rebase.
           for i in 1 2 3; do git pull --rebase && git push && exit 0; sleep 5; done
           exit 1
+## teste run workflow
