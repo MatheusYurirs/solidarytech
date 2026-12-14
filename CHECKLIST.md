@@ -3,7 +3,26 @@
 Os manifestos Kubernetes, ArgoCD e observabilidade estão no checklist do repo `solidarytech-gitops`.
 Requisito do PDF só conta se estiver demonstrado no vídeo ou no relatório: guarde prints em `docs/evidencias/`.
 
-Resumo: ✅ Etapas 1 a 6 e 8 (código) · 🔲 Etapas 7 e 9 · 🔲 Teste funcional na AWS
+Resumo: ✅ Etapas 1 a 6 e 8 (código) · 🔲 Etapas 7 e 9 · 🔲 Teste funcional na AWS · Branch de trabalho: **só `develop`**
+
+## 👥 Quem fez o quê (atualizado em 14/12)
+
+| Etapa | Matheus | Perla | Andrade |
+|---|---|---|---|
+| 1. Fundação local | | Base do código: correções, Dockerfiles, compose, testes, OpenTelemetry | |
+| 2. Terraform | EKS 1.35 e KMS da réplica (PR #1) | Módulos, tags com validação, primary e standby | Primeiro `apply` na AWS (02/12) |
+| 3. CI/CD e GitOps | 3 pipelines DevSecOps (PR #2) | `validate.yml` do repo GitOps | Manifestos, ArgoCD, `up.sh`, `k8s-bootstrap.sh`, `down.sh`, primeiro deploy |
+| 4. Observabilidade | | | Prometheus, Loki, Grafana, OTel Collector, New Relic, dashboard Overview |
+| 5. SRE | SLI/SLO/SLA, alertas, dashboard de SLO, MTTR, falha controlada | | |
+| 6. FinOps | | Forecast, recomendações, `load-test.sh`, `rightsizing.py`, endpoint S3 | |
+| 7. ITSM/AIOps | | | |
+| 8. DR | | PCN, `dr-failover.sh`, overlay do standby | |
+
+**Onde cada um parou:**
+- **Matheus:** Etapa 5 concluída no código, incluindo a falha controlada da demo (14/12). Falta a evidência no cluster.
+- **Perla:** Etapas 6 e 8 concluídas no código (08/12). Falta a evidência no cluster.
+- **Andrade:** Etapas 3 e 4 concluídas e validadas no cluster (02/12).
+- **Etapa 7 (ITSM/AIOps):** ainda sem responsável.
 
 ## ✅ Feito
 
@@ -53,13 +72,16 @@ Resumo: ✅ Etapas 1 a 6 e 8 (código) · 🔲 Etapas 7 e 9 · 🔲 Teste funcio
 
 ## 🔲 Falta
 
-**Etapa 7: ITSM/AIOps (PDF p.5)**
+**Etapa 7: ITSM/AIOps (PDF p.5)** (responsável: a definir)
 - [ ] Ativar Applied Intelligence no New Relic (detecção de anomalias) e print das anomalias detectadas
 - [ ] `docs/itsm/`: diagrama do ciclo de vida do incidente (detecção AIOps/alerta → triagem → resposta → post-mortem → comunicação). Pode reaproveitar os papéis e o fluxo de `docs/dr/README.md` (seção 5) e `docs/sre/README.md` (seção 5)
 
 **Teste funcional na AWS** (sessão Academy ativa; avisar o grupo, gasta crédito)
+- [x] Falha controlada no `donation-service` (`FAULT_ERROR_PERCENT`, ligada por commit no GitOps). Roteiro em `docs/sre/README.md`, seção 9
+- [ ] **Antes de subir:** definir a conta AWS da demo (a mesma dos secrets do GitHub; os manifestos apontam para o ECR da conta `777704497301`)
 - [ ] `bash scripts/up.sh primary` e rodar os 3 workflows (Actions → Run workflow)
 - [ ] `bash scripts/load-test.sh` (5 min) → dashboards Overview e SLO com dados → prints
+- [ ] Falha controlada (roteiro da seção 9 do `docs/sre/README.md`) → print do error budget caindo e do alerta `DonationAvailabilityBurnRateFast` em `pending`/`firing` → `git revert` → print do alerta resolvido (MTTR)
 - [ ] `python scripts/rightsizing.py --out docs/evidencias/finops-rightsizing-antes.md` → ajustar `resources` no gitops → rodar de novo (`...-depois.md`)
 - [ ] `bash scripts/check-tags.sh us-east-1` → print
 - [ ] `bash scripts/dr-standby-up.sh` → `bash scripts/check-tags.sh us-west-2` → doação de teste no primário
@@ -67,6 +89,8 @@ Resumo: ✅ Etapas 1 a 6 e 8 (código) · 🔲 Etapas 7 e 9 · 🔲 Teste funcio
 - [ ] `bash scripts/down.sh standby` e `bash scripts/down.sh primary`
 
 **Etapa 9: Entrega (PDF p.6–7)**
+- [ ] Antes da gravação: merge `develop` → `main` nos dois repos (a banca abre a `main`, que hoje só tem a base do professor) e trocar o `targetRevision` das Applications para `main`
+- [ ] Apagar os branches já mergeados (`fix/infra-eks-kms`, `feat/ci-devsecops`, `docs/sre-slo`): o grupo trabalha só na `develop`
 - [ ] Vídeo de até 20 min: pitch executivo + demo técnica
 - [ ] Relatório PDF: nomes, RMs, usernames, links e as seções SRE, FinOps, Segurança/DR e ITSM/AIOps (o conteúdo está em `docs/sre`, `docs/finops`, `docs/dr` e `docs/itsm`)
 

@@ -32,6 +32,7 @@ type App struct {
 	DB          *sql.DB
 	SqsSvc      *sqs.SQS
 	SqsQueueURL string
+	Fault       *faultInjector
 }
 
 func main() {
@@ -67,7 +68,7 @@ func main() {
 		log.Println("Integração com AWS SQS ativada.")
 	}
 
-	app := &App{DB: db, SqsSvc: sqsSvc, SqsQueueURL: queueURL}
+	app := &App{DB: db, SqsSvc: sqsSvc, SqsQueueURL: queueURL, Fault: newFaultInjectorFromEnv()}
 
 	mux := http.NewServeMux()
 	mux.HandleFunc("/health", app.HealthHandler)
@@ -114,6 +115,12 @@ func (a *App) DonationHandler(w http.ResponseWriter, r *http.Request) {
 	w.Header().Set("Content-Type", "application/json")
 
 	if r.Method == http.MethodPost {
+		// Falha controlada para a demonstração de SRE (desligada por padrão, ver fault.go).
+		if a.Fault.shouldFail() {
+			http.Error(w, `{"error":"Falha injetada (teste controlado de SRE)"}`, http.StatusServiceUnavailable)
+			return
+		}
+
 		var d Donation
 		if err := json.NewDecoder(r.Body).Decode(&d); err != nil {
 			http.Error(w, `{"error":"Payload inválido"}`, http.StatusBadRequest)
