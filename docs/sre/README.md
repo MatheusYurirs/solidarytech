@@ -190,3 +190,55 @@ standby (Etapa 8, DR).
 - [ ] Print do dashboard durante uma falha controlada, mostrando o budget sendo consumido
 - [ ] Print do alerta em `pending` e `firing` (Prometheus → Alerts, ou tabela no dashboard)
 - [ ] Print de um trace do `POST /donations` no New Relic (Postgres e SQS no mesmo trace)
+
+---
+
+## 9. Falha controlada (roteiro da demonstração)
+
+Para mostrar o SLO funcionando, o `donation-service` tem uma **injeção de falha controlada**
+(`donation-service/fault.go`): a variável `FAULT_ERROR_PERCENT` (0 a 100) faz essa porcentagem dos
+`POST /donations` responder **503**. É desligada por padrão (`"0"` no Deployment) e determinística:
+com 50, exatamente uma a cada duas doações falha.
+
+Ela é ligada e desligada **por commit no repo GitOps**, nunca no cluster. Assim a demonstração mostra
+também o caminho de mitigação real: a correção é um `git revert`.
+
+**1. Abrir as telas** (cluster de pé, cada comando num terminal):
+```bash
+kubectl -n observability port-forward svc/grafana 3000:80            # dashboard "SolidaryTech - SLO donation-service"
+kubectl -n observability port-forward svc/prometheus-server 9090:80  # http://localhost:9090/alerts
+```
+
+**2. Gerar tráfego** durante toda a demonstração (15 min):
+```bash
+DURATION=900 bash scripts/load-test.sh
+```
+Espere alguns minutos: o SLI de disponibilidade em 100% e o error budget intacto.
+
+**3. Injetar a falha** (no repo `solidarytech-gitops`):
+```bash
+sed -i 's/value: "0"/value: "50"/' apps/donation-service/deployment.yaml
+git commit -am "chaos(donation): injeta 50% de falha para a demo de SRE"
+git push
+```
+O ArgoCD aplica o commit (ou clique em *Refresh* na Application `donation-service`) e reinicia os pods.
+Nos logs, cada pod mostra `ATENÇÃO: injeção de falha LIGADA`.
+
+**4. Observar** (o que mostrar no vídeo):
+
+| Onde | O que acontece |
+|---|---|
+| Dashboard de SLO | SLI de disponibilidade cai para ~50%, burn rate passa de 14,4x, error budget despenca |
+| Prometheus → Alerts | `DonationAvailabilityBurnRateFast` vai para **pending** e, 2 min depois, **firing** |
+| New Relic | traces do `POST /donations` com status 503 |
+
+**5. Mitigar** (anote o horário em que o alerta disparou):
+```bash
+git revert --no-edit HEAD
+git push
+```
+O ArgoCD volta a variável para `"0"`. O SLI volta a 100% e o alerta se resolve quando a janela curta
+(5 min) fica abaixo do limite. Essa é a função da janela curta: o alerta para de tocar assim que o
+problema acaba. O budget consumido **continua consumido**, como deve ser.
+
+**MTTR da demonstração** = horário em que o alerta se resolveu − horário em que ele disparou.

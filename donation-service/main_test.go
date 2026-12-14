@@ -82,3 +82,19 @@ func TestMethodNotAllowed(t *testing.T) {
 		t.Fatalf("esperava 405, veio %d", w.Code)
 	}
 }
+
+func TestCreateDonationFaultInjected(t *testing.T) {
+	app, mock := newApp(t)
+	t.Setenv("FAULT_ERROR_PERCENT", "100")
+	app.Fault = newFaultInjectorFromEnv()
+	w := httptest.NewRecorder()
+	app.DonationHandler(w, httptest.NewRequest(http.MethodPost, "/donations",
+		strings.NewReader(`{"ngo_id":1,"amount":5,"donor_name":"A"}`)))
+	if w.Code != http.StatusServiceUnavailable {
+		t.Fatalf("esperava 503 com a falha injetada, veio %d", w.Code)
+	}
+	// A falha acontece antes do banco: nenhuma query pode ter sido executada.
+	if err := mock.ExpectationsWereMet(); err != nil {
+		t.Fatal(err)
+	}
+}
