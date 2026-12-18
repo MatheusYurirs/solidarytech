@@ -64,13 +64,13 @@ variable "donation_multi_az" {
 }
 
 variable "donation_db_source_arn" {
-  description = "Standby: ARN do donation-db da região primária para criar réplica cross-region."
+  description = "Standby: ARN do donation-db da região primária, cujos backups automáticos são replicados para o DR."
   type        = string
   default     = null
 }
 
 variable "donation_db_promote" {
-  description = "DR: true no failover promove a réplica do donation-db (scripts/dr-failover.sh)."
+  description = "DR: true no failover restaura o donation-db dos backups replicados (scripts/dr-failover.sh)."
   type        = bool
   default     = false
 }

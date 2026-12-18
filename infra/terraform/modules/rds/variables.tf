@@ -35,16 +35,10 @@ variable "backup_retention_days" {
   default = 1
 }
 
-variable "replicate_source_db" {
-  description = "ARN do banco de origem (réplica cross-region para DR). null = banco normal."
+variable "restore_backups_arn" {
+  description = "DR: ARN dos backups automáticos replicados do banco de origem. Se informado, o banco é restaurado do ponto mais recente (point-in-time). null = banco normal."
   type        = string
   default     = null
-}
-
-variable "promote_replica" {
-  description = "DR (failover): true promove a réplica a banco independente, com escrita. O provider chama PromoteReadReplica."
-  type        = bool
-  default     = false
 }
 
 variable "kms_key_id" {

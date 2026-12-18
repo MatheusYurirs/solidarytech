@@ -1,5 +1,5 @@
 locals {
-  is_replica = var.replicate_source_db != null
+  is_restore = var.restore_backups_arn != null
 }
 
 resource "aws_security_group" "db" {
@@ -28,14 +28,19 @@ resource "aws_db_instance" "this" {
   storage_encrypted = true
   kms_key_id        = var.kms_key_id
 
-  # Réplica herda banco/usuário da origem: esses campos não podem ser enviados.
-  db_name  = local.is_replica ? null : var.db_name
-  username = local.is_replica ? null : "postgres"
-  password = local.is_replica ? null : var.password
+  # Restauração (DR) herda banco/usuário/senha da origem: esses campos não podem ser enviados.
+  db_name  = local.is_restore ? null : var.db_name
+  username = local.is_restore ? null : "postgres"
+  password = local.is_restore ? null : var.password
 
-  # Failover: remover a origem promove a réplica (o banco continua o mesmo, com os dados replicados).
-  # Usuário/senha seguem nulos acima (= sem alteração), pois vêm da origem.
-  replicate_source_db     = var.promote_replica ? null : var.replicate_source_db
+  # DR: restaura dos backups automáticos replicados para esta região (RPO ~5 min).
+  dynamic "restore_to_point_in_time" {
+    for_each = local.is_restore ? [1] : []
+    content {
+      source_db_instance_automated_backups_arn = var.restore_backups_arn
+      use_latest_restorable_time               = true
+    }
+  }
   db_subnet_group_name    = var.subnet_group_name
   vpc_security_group_ids  = [aws_security_group.db.id]
   multi_az                = var.multi_az

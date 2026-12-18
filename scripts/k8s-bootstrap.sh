@@ -90,7 +90,7 @@ if [ -z "${NEW_RELIC_LICENSE_KEY:-}" ] && kubectl -n observability get secret ne
   echo "Secret newrelic-license já existe (para trocar a key: NEW_RELIC_LICENSE_KEY=... e rode de novo)."
 else
   if [ -z "${NEW_RELIC_LICENSE_KEY:-}" ]; then
-    read -rsp "New Relic license key (tipo INGEST - LICENSE; ENTER pula): " NEW_RELIC_LICENSE_KEY; echo
+    read -rsp "New Relic license key (tipo INGEST - LICENSE; ENTER pula): " NEW_RELIC_LICENSE_KEY; echo || true
   fi
   if [ -n "$NEW_RELIC_LICENSE_KEY" ]; then
     kubectl -n observability create secret generic newrelic-license \

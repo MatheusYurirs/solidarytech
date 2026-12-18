@@ -44,8 +44,19 @@ module "ngo_db" {
   allowed_security_group_ids = [module.eks.cluster_security_group_id]
 }
 
-# Banco de doações: HOT PATH. Backup de 7 dias; no standby vira réplica cross-region (RPO ~ segundos).
+# DR (standby): replica continuamente os backups automáticos do donation-db da região primária
+# (inclui os logs de transação, ~5 min). A réplica de leitura entre regiões é bloqueada no AWS Academy.
+resource "aws_db_instance_automated_backups_replication" "donation" {
+  count                  = var.donation_db_source_arn != null ? 1 : 0
+  source_db_instance_arn = var.donation_db_source_arn
+  kms_key_id             = data.aws_kms_key.rds.arn
+  retention_period       = 7
+}
+
+# Banco de doações: HOT PATH. Backup de 7 dias. No standby só é criado no failover (restore do
+# ponto mais recente dos backups replicados, RPO ~5 min); antes disso, só a replicação existe.
 module "donation_db" {
+  count                      = (var.donation_db_source_arn == null || var.donation_db_promote) ? 1 : 0
   source                     = "../rds"
   identifier                 = "${var.project_name}-donation-db"
   db_name                    = "donation_db"
@@ -55,8 +66,7 @@ module "donation_db" {
   allowed_security_group_ids = [module.eks.cluster_security_group_id]
   multi_az                   = var.donation_multi_az
   backup_retention_days      = 7
-  replicate_source_db        = var.donation_db_source_arn
-  promote_replica            = var.donation_db_promote
+  restore_backups_arn        = var.donation_db_source_arn != null ? aws_db_instance_automated_backups_replication.donation[0].id : null
   kms_key_id                 = var.donation_db_source_arn != null ? data.aws_kms_key.rds.arn : null
 }
 

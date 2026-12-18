@@ -13,14 +13,14 @@ mesmo código Terraform do ambiente principal e levantado com **1 comando**.
 |---|---|---|---|
 | **RPO** (quanto dado podemos perder) | **≤ 5 minutos** | Sem garantia* | Sem garantia* |
 | **RTO** (em quanto tempo voltamos) | **≤ 60 minutos** | ≤ 60 minutos | ≤ 60 minutos |
-| Como | Réplica do banco em tempo real em outra região | Recadastro (standby sobe vazio) ou restauração do backup quando a região volta | Recadastro ou restauração (PITR de 35 dias) quando a região volta |
+| Como | Backups do banco (com logs de transação) replicados para outra região; restore point-in-time | Recadastro (standby sobe vazio) ou restauração do backup quando a região volta | Recadastro ou restauração (PITR de 35 dias) quando a região volta |
 
 \* Os dados de ONGs e voluntários mudam pouco e não são replicados para a outra região (decisão de custo): após o failover o cadastro volta vazio e é refeito. O RPO só é garantido para as doações. Ver a seção 7 (riscos aceitos).
 
 **Por que esses números:**
-- **RPO de 5 min nas doações:** o banco de doações é copiado continuamente para us-west-2
-  (réplica cross-region do RDS). Em operação normal o atraso é de segundos; usamos 5 min como teto,
-  com folga para picos. Doação perdida é dinheiro que não chega à ONG, por isso é o único dado com
+- **RPO de 5 min nas doações:** o banco de doações tem os backups automáticos replicados
+  continuamente para us-west-2 (RDS automated backups replication; logs de transação a cada ~5 min).
+  A réplica de leitura entre regiões é bloqueada no AWS Academy, por isso esta alternativa. Doação perdida é dinheiro que não chega à ONG, por isso é o único dado com
   replicação contínua.
 - **RTO de 60 min:** o failover é automatizado (`scripts/dr-failover.sh`). As etapas medidas somam
   ~30–40 min (tabela da seção 4). A meta de 60 min deixa margem para a decisão humana de acionar o plano.
@@ -58,7 +58,7 @@ mesmo código Terraform do ambiente principal e levantado com **1 comando**.
 ```
 
 O que deixa o standby independente da região que caiu:
-- **Banco:** a réplica já está em us-west-2; a promoção é feita pelo Terraform (`promote_donation_db=true`).
+- **Banco:** os backups já estão replicados em us-west-2; no failover o Terraform restaura o banco do ponto mais recente (`promote_donation_db=true`).
 - **Imagens:** o ECR replica as imagens para us-west-2; o overlay `argocd/standby` do repo GitOps troca o
   registry, mantendo a mesma tag (SHA do commit).
 - **State do Terraform:** cada região tem o próprio bucket. O ARN da réplica fica gravado no state do standby.
@@ -75,7 +75,7 @@ Dashboard) de mais de 1 hora para normalizar.
 | # | Etapa | Como | Tempo estimado |
 |---|---|---|---|
 | 0 | Declarar o incidente e avisar as ONGs | Fluxo de ITSM (`docs/itsm/`) | 5–15 min |
-| 1 | Promover a réplica do banco de doações | `scripts/dr-failover.sh` (Terraform) | 5–10 min |
+| 1 | Restaurar o banco de doações do último ponto replicado | `scripts/dr-failover.sh` (Terraform) | 5–10 min |
 | 2 | Escalar os nós de 1 para 3 | idem (EKS node group) | 3–5 min |
 | 3 | Subir ArgoCD e as aplicações (imagens de us-west-2) | idem (`k8s-bootstrap.sh standby`) | 10–15 min |
 | 4 | Smoke test (`GET`/`POST /donations`) e tempo total | idem | 1–2 min |
@@ -90,7 +90,7 @@ bash scripts/dr-failover.sh      # mostra o tempo total no final = RTO medido
 **Antes do desastre (warm standby sempre de pé):**
 
 ```bash
-bash scripts/dr-standby-up.sh    # 1 comando: infra espelho em us-west-2 com réplica do banco
+bash scripts/dr-standby-up.sh    # 1 comando: infra espelho em us-west-2 com replicação dos backups do banco
 ```
 
 ### Failback (voltar para us-east-1)
@@ -119,7 +119,7 @@ Depois de qualquer acionamento: post-mortem sem culpados em até 5 dias úteis (
 | Teste | Frequência | Evidência |
 |---|---|---|
 | `terraform plan` do standby (código continua válido) | a cada mudança na infra (CI) | saída do plan |
-| Subir o standby e conferir o atraso da réplica (`ReplicaLag`) | mensal | print do CloudWatch/console via CLI |
+| Subir o standby e conferir a replicação dos backups (`LatestRestorableTime`) | mensal | print do CloudWatch/console via CLI |
 | **Game day:** failover completo com cronômetro | semestral | saída do `dr-failover.sh` com o tempo total |
 
 ---
@@ -143,6 +143,6 @@ Depois de qualquer acionamento: post-mortem sem culpados em até 5 dias úteis (
 
 - [ ] Saída do `bash scripts/dr-standby-up.sh` (1 comando levantando o espelho em us-west-2)
 - [ ] `bash scripts/check-tags.sh us-west-2` (standby com as tags FinOps)
-- [ ] Réplica do banco: `aws rds describe-db-instances --region us-west-2 --query 'DBInstances[].[DBInstanceIdentifier,ReadReplicaSourceDBInstanceIdentifier]'`
+- [ ] Réplica do banco: `aws rds describe-db-instances --region us-west-2 --query 'DBInstances[].[DBInstanceIdentifier,DBInstanceStatus]'`
 - [ ] Saída do `bash scripts/dr-failover.sh` com o tempo total (RTO medido) e o smoke test
 - [ ] Doação feita antes do failover aparecendo no `GET /donations` do standby (prova do RPO)

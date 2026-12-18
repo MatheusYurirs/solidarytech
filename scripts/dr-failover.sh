@@ -1,8 +1,8 @@
 #!/usr/bin/env bash
 # DR opção B: FAILOVER para o Warm Standby (us-west-2) quando us-east-1 cai.
-# Pré-requisito: standby já de pé (bash scripts/dr-standby-up.sh), com o donation-db como réplica.
+# Pré-requisito: standby já de pé (bash scripts/dr-standby-up.sh), com os backups do donation-db replicados.
 #
-#   1/4 Promove a réplica do donation-db (Terraform: promote_donation_db=true) -> passa a aceitar escrita
+#   1/4 Restaura o donation-db do ponto mais recente dos backups replicados (Terraform: promote_donation_db=true)
 #   2/4 Escala os nós do standby para a capacidade de produção
 #   3/4 Bootstrap GitOps (ArgoCD + Secrets + root-standby: imagens do ECR de us-west-2)
 #   4/4 Smoke test pelo NLB e tempo total (evidência do RTO)
@@ -29,9 +29,9 @@ fi
 
 terraform -chdir="$TF_DIR" init -input=false >/dev/null
 ARN="$(terraform -chdir="$TF_DIR" output -raw donation_db_source_arn 2>/dev/null || true)"
-[ -n "$ARN" ] || { echo "!!! O standby não tem réplica do donation-db (suba com scripts/dr-standby-up.sh)"; exit 1; }
+[ -n "$ARN" ] || { echo "!!! O standby não tem backups replicados do donation-db (suba com scripts/dr-standby-up.sh)"; exit 1; }
 
-echo "== 1/4 Promovendo a réplica do donation-db ($(elapsed))"
+echo "== 1/4 Restaurando o donation-db (point-in-time) ($(elapsed))"
 export TF_VAR_db_password="${TF_VAR_db_password:-$(cat "$ROOT/.secrets/db_password")}"
 export TF_VAR_donation_db_source_arn="$ARN"
 export TF_VAR_promote_donation_db=true
@@ -39,8 +39,8 @@ APPROVE=(); [ "${AUTO_APPROVE:-no}" = "yes" ] && APPROVE=(-auto-approve)
 terraform -chdir="$TF_DIR" apply -input=false "${APPROVE[@]}"
 DB_ID="$(terraform -chdir="$TF_DIR" output -raw donation_db_endpoint | cut -d. -f1)"
 aws rds wait db-instance-available --region "$REGION" --db-instance-identifier "$DB_ID"
-echo "✓ donation-db promovido: $(aws rds describe-db-instances --region "$REGION" --db-instance-identifier "$DB_ID" \
-  --query 'DBInstances[0].[DBInstanceStatus, ReadReplicaSourceDBInstanceIdentifier]' --output text)"
+echo "✓ donation-db restaurado: $(aws rds describe-db-instances --region "$REGION" --db-instance-identifier "$DB_ID" \
+  --query 'DBInstances[0].[DBInstanceStatus, LatestRestorableTime]' --output text)"
 
 echo "== 2/4 Escalando nós para $NODES ($(elapsed))"
 # desired_size fica fora do Terraform de propósito (ignore_changes): é a capacidade operacional.

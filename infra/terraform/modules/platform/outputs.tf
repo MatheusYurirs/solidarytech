@@ -1,8 +1,8 @@
 output "eks_cluster_name" { value = module.eks.cluster_name }
 output "eks_cluster_endpoint" { value = module.eks.cluster_endpoint }
 output "ngo_db_endpoint" { value = module.ngo_db.endpoint }
-output "donation_db_endpoint" { value = module.donation_db.endpoint }
-output "donation_db_arn" { value = module.donation_db.arn }
+output "donation_db_endpoint" { value = try(module.donation_db[0].endpoint, null) }
+output "donation_db_arn" { value = try(module.donation_db[0].arn, null) }
 output "dynamodb_table" { value = module.dynamodb.table_name }
 output "sqs_url" { value = module.sqs.queue_url }
 output "sqs_arn" { value = module.sqs.queue_arn }
