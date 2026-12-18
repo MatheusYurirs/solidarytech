@@ -75,8 +75,8 @@ Resumo: ✅ Etapas 1 a 8 (código e documentos) · 🔲 Etapa 9 · 🔲 Teste fu
 - [x] `docs/itsm/README.md`: ciclo de vida do incidente (diagrama), severidades, papéis, comunicação aos stakeholders e roteiro do AIOps no New Relic
 - [x] `docs/itsm/postmortem-template.md`: modelo de post-mortem sem culpados, com MTTD e MTTR
 - [x] AIOps como código: `infra/terraform/newrelic/` (política, 3 condições *Anomaly*, workflow de e-mail) + `scripts/aiops-up.sh`; validado localmente
-- [ ] Na sessão, **antes** do teste de carga: `bash scripts/aiops-up.sh` (precisa de `NEW_RELIC_API_KEY`, `NEW_RELIC_ACCOUNT_ID` e `ALERT_EMAIL`)
-- [ ] Na sessão: print do gráfico de anomalia e do incidente aberto durante a falha controlada
+- [x] Na sessão, **antes** do teste de carga: `bash scripts/aiops-up.sh` (precisa de `NEW_RELIC_API_KEY`, `NEW_RELIC_ACCOUNT_ID` e `ALERT_EMAIL`) (aplicado: 7 recursos; `docs/evidencias/aiops-newrelic.md`)
+- [ ] Na sessão: print do gráfico de anomalia e do incidente aberto durante a falha controlada (pendente: o baseline precisa de horas de histórico; repetir na gravação do vídeo)
 - [ ] Depois da sessão: post-mortem da falha controlada em `docs/itsm/postmortems/`
 
 **Teste funcional na AWS** (sessão Academy ativa; avisar o grupo, gasta crédito)
