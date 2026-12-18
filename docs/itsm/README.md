@@ -148,6 +148,20 @@ Indicadores registrados em todo post-mortem:
 A ativação é feita na conta do New Relic que recebe os traces do cluster (a mesma da *license key*
 usada no `scripts/k8s-bootstrap.sh`). Os dados chegam via OpenTelemetry e ficam no evento `Span`.
 
+### 7.0. Caminho recomendado: Terraform (1 comando)
+
+Tudo abaixo (política, 3 condições e workflow de e-mail) está como código em `infra/terraform/newrelic/`,
+sem clique no console:
+
+```bash
+export NEW_RELIC_API_KEY=NRAK-...        # User API key (perfil > API keys), não é a license key
+export NEW_RELIC_ACCOUNT_ID=1234567
+export ALERT_EMAIL=time@exemplo.com
+bash scripts/aiops-up.sh                 # apply (use "destroy" para remover)
+```
+
+As seções 7.1 a 7.3 descrevem o que o Terraform cria e servem de alternativa manual.
+
 ### 7.1. Política
 
 1. Em **one.newrelic.com**, vá em **Alerts > Alert Policies** (em contas antigas o menu se chama *Alerts & AI*).

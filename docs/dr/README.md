@@ -11,11 +11,11 @@ mesmo código Terraform do ambiente principal e levantado com **1 comando**.
 
 | | Doações (crítico) | ONGs (importante) | Voluntários (importante) |
 |---|---|---|---|
-| **RPO** (quanto dado podemos perder) | **≤ 5 minutos** | ≤ 24 horas* | ≤ 24 horas* |
+| **RPO** (quanto dado podemos perder) | **≤ 5 minutos** | Sem garantia* | Sem garantia* |
 | **RTO** (em quanto tempo voltamos) | **≤ 60 minutos** | ≤ 60 minutos | ≤ 60 minutos |
-| Como | Réplica do banco em tempo real em outra região | Recadastro/restauração do snapshot | Restauração (PITR) quando a região volta |
+| Como | Réplica do banco em tempo real em outra região | Recadastro (standby sobe vazio) ou restauração do backup quando a região volta | Recadastro ou restauração (PITR de 35 dias) quando a região volta |
 
-\* Os dados de ONGs e voluntários mudam pouco e podem ser recadastrados. Ver a seção 7 (riscos aceitos).
+\* Os dados de ONGs e voluntários mudam pouco e não são replicados para a outra região (decisão de custo): após o failover o cadastro volta vazio e é refeito. O RPO só é garantido para as doações. Ver a seção 7 (riscos aceitos).
 
 **Por que esses números:**
 - **RPO de 5 min nas doações:** o banco de doações é copiado continuamente para us-west-2

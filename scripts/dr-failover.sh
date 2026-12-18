@@ -52,6 +52,7 @@ aws eks wait nodegroup-active --region "$REGION" --cluster-name "$CLUSTER" --nod
 
 echo "== 3/4 GitOps no standby ($(elapsed))"
 bash "$ROOT/scripts/k8s-bootstrap.sh" standby
+export KUBECONFIG="$ROOT/.secrets/kubeconfig-standby"   # criado pelo bootstrap acima
 
 echo "== 4/4 Smoke test ($(elapsed))"
 LB=""

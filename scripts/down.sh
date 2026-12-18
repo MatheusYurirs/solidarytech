@@ -11,7 +11,11 @@ TF_DIR="$ROOT/infra/terraform/envs/$ENV_NAME"
 
 read -r -p ">>> Isto DESTRÓI o ambiente '$ENV_NAME'. Avisou o grupo? ENTER continua, Ctrl+C cancela..."
 
-if kubectl -n argocd get application solidarytech-root >/dev/null 2>&1; then
+# kubeconfig próprio: nunca age no cluster errado (ver scripts/_kube.sh).
+case "$ENV_NAME" in primary) REGION="us-east-1" ;; standby) REGION="us-west-2" ;; *) echo "Uso: down.sh primary|standby"; exit 1 ;; esac
+source "$ROOT/scripts/_kube.sh"
+CLUSTER="$(terraform -chdir="$TF_DIR" output -raw eks_cluster_name 2>/dev/null || true)"
+if [ -n "$CLUSTER" ] && kube_use "$ENV_NAME" "$REGION" "$CLUSTER" && kubectl -n argocd get application solidarytech-root >/dev/null 2>&1; then
   echo "== Removendo Applications (cascata apaga o NLB)"
   kubectl -n argocd delete application solidarytech-root --wait --timeout=10m || true
   for _ in $(seq 1 30); do

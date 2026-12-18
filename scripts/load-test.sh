@@ -14,6 +14,9 @@ DURATION="${DURATION:-300}"
 CONCURRENCY="${CONCURRENCY:-10}"
 BASE="${1:-}"
 if [ -z "$BASE" ] && [ -z "${BASE_DONATION:-}" ]; then
+  # Usa o kubeconfig isolado do ambiente (KUBE_ENV, padrão primary), se existir.
+  KF="$(cd "$(dirname "$0")/.." && pwd)/.secrets/kubeconfig-${KUBE_ENV:-primary}"
+  [ -f "$KF" ] && export KUBECONFIG="$KF"
   LB="$(kubectl -n ingress-nginx get svc ingress-nginx-controller -o jsonpath='{.status.loadBalancer.ingress[0].hostname}')"
   BASE="http://$LB"
 fi

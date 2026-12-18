@@ -74,13 +74,15 @@ Resumo: ✅ Etapas 1 a 8 (código e documentos) · 🔲 Etapa 9 · 🔲 Teste fu
 **Etapa 7: ITSM/AIOps (PDF p.5)** (responsável: Matheus)
 - [x] `docs/itsm/README.md`: ciclo de vida do incidente (diagrama), severidades, papéis, comunicação aos stakeholders e roteiro do AIOps no New Relic
 - [x] `docs/itsm/postmortem-template.md`: modelo de post-mortem sem culpados, com MTTD e MTTR
-- [ ] Na sessão, **antes** do teste de carga: criar a política e as 3 condições *Anomaly* no New Relic (`docs/itsm/README.md`, seção 7)
+- [x] AIOps como código: `infra/terraform/newrelic/` (política, 3 condições *Anomaly*, workflow de e-mail) + `scripts/aiops-up.sh`; validado localmente
+- [ ] Na sessão, **antes** do teste de carga: `bash scripts/aiops-up.sh` (precisa de `NEW_RELIC_API_KEY`, `NEW_RELIC_ACCOUNT_ID` e `ALERT_EMAIL`)
 - [ ] Na sessão: print do gráfico de anomalia e do incidente aberto durante a falha controlada
 - [ ] Depois da sessão: post-mortem da falha controlada em `docs/itsm/postmortems/`
 
 **Teste funcional na AWS** (sessão Academy ativa; avisar o grupo, gasta crédito)
+- [ ] **Pré-requisitos do GitHub** (`docs/arquitetura/README.md`, seção 7): variáveis `ENABLE_DEPLOY=true` e `GITOPS_BRANCH=develop`; secrets `AWS_*` (renovar a cada sessão) e `GITOPS_TOKEN`. Depois do merge para `main`, trocar `GITOPS_BRANCH`
 - [x] Falha controlada no `donation-service` (`FAULT_ERROR_PERCENT`, ligada por commit no GitOps). Roteiro em `docs/sre/README.md`, seção 9
-- [ ] **Antes de subir:** definir a conta AWS da demo (a mesma dos secrets do GitHub; os manifestos apontam para o ECR da conta `777704497301`)
+- [ ] **Antes de subir:** secrets do GitHub com as credenciais da sua conta (o CI regrava a conta nas imagens e no overlay do standby; ver `docs/arquitetura/README.md`, seção 7)
 - [ ] `bash scripts/up.sh primary` e rodar os 3 workflows (Actions → Run workflow)
 - [ ] `DURATION=1800 bash scripts/load-test.sh` (30 min: dados para o rightsizing e linha de base para o AIOps) → dashboards Overview e SLO com dados → prints
 - [ ] Falha controlada (roteiro da seção 9 do `docs/sre/README.md`) → print do error budget caindo e do alerta `DonationAvailabilityBurnRateFast` em `pending`/`firing` → `git revert` → print do alerta resolvido (MTTR)
@@ -93,6 +95,8 @@ Resumo: ✅ Etapas 1 a 8 (código e documentos) · 🔲 Etapa 9 · 🔲 Teste fu
 **Etapa 9: Entrega (PDF p.6–7)**
 - [ ] Antes da gravação: merge `develop` → `main` nos dois repos (a banca abre a `main`, que hoje só tem a base do professor) e trocar o `targetRevision` das Applications para `main`
 - [ ] Apagar os branches já mergeados (`fix/infra-eks-kms`, `feat/ci-devsecops`, `docs/sre-slo`): o grupo trabalha só na `develop`
+- [x] Diagramas: draw.io com ícones AWS (`docs/arquitetura/solidarytech-aws.drawio`, 2 páginas) e 6 fluxos em Mermaid (`docs/arquitetura/README.md`)
+- [x] Prévia do relatório em PDF: `python docs/relatorio/build.py` → `docs/relatorio/relatorio-previa.pdf` (monta a partir dos docs; faltam RMs, link do vídeo e prints)
 - [ ] Vídeo de até 20 min: pitch executivo + demo técnica
 - [ ] Relatório PDF: nomes, RMs, usernames, links e as seções SRE, FinOps, Segurança/DR e ITSM/AIOps (o conteúdo está em `docs/sre`, `docs/finops`, `docs/dr` e `docs/itsm`)
 

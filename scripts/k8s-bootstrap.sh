@@ -28,7 +28,9 @@ tf_out() { terraform -chdir="$TF_DIR" output -raw "$1"; }
 
 echo "== 1/5 kubeconfig ($ENV_NAME, $REGION)"
 CLUSTER="$(tf_out eks_cluster_name)"
-aws eks update-kubeconfig --region "$REGION" --name "$CLUSTER"
+# kubeconfig próprio do ambiente: o contexto global do kubectl não pode mudar no meio do bootstrap.
+source "$ROOT/scripts/_kube.sh"
+kube_use "$ENV_NAME" "$REGION" "$CLUSTER"
 kubectl get nodes
 
 echo "== 2/5 ArgoCD $ARGOCD_CHART_VERSION"

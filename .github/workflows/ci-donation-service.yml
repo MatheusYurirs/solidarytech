@@ -143,6 +143,13 @@ jobs:
           FILE="apps/$SERVICE/deployment.yaml"
           test -f "$FILE" || { echo "::error::$FILE não existe no repo GitOps"; exit 1; }
           yq -i '(.spec.template.spec.containers[] | select(.name == strenv(SERVICE))).image = strenv(IMAGE)' "$FILE"
+          # DR: o overlay do standby precisa da MESMA conta AWS da imagem (cada conta tem o seu ECR).
+          ACCOUNT="${IMAGE%%.dkr.ecr*}"
+          OVERLAY="argocd/standby/kustomization.yaml"
+          if [ -f "$OVERLAY" ]; then
+            sed -i -E "/solidarytech\/${SERVICE}=/ s/[0-9]{12}\.dkr\.ecr/${ACCOUNT}.dkr.ecr/g" "$OVERLAY"
+            git add "$OVERLAY"
+          fi
           git config user.name "github-actions[bot]"
           git config user.email "41898283+github-actions[bot]@users.noreply.github.com"
           git add "$FILE"
@@ -151,4 +158,3 @@ jobs:
           # Os 3 pipelines podem escrever ao mesmo tempo: tenta de novo com rebase.
           for i in 1 2 3; do git pull --rebase && git push && exit 0; sleep 5; done
           exit 1
-## teste run workflow
