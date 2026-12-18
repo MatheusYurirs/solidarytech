@@ -81,6 +81,12 @@ Dashboard) de mais de 1 hora para normalizar.
 | 4 | Smoke test (`GET`/`POST /donations`) e tempo total | idem | 1–2 min |
 | 5 | Apontar o tráfego para o novo endpoint | DNS (em produção: Route 53 com failover) | 5 min |
 
+**Medido no teste de 2026-12-18 (AWS Academy):** o `dr-failover.sh` terminou em **8 min 06 s** na execução final
+(banco já restaurado); a primeira tentativa, com a restauração do banco e as etapas até o GitOps, levou ~11 min
+antes de falhar por um bug do bootstrap (prompt sem teclado, já corrigido). Somando as duas, o RTO real ficou em
+torno de **19 min** (meta: 60 min). **RPO:** as 7.103 doações do primário, incluindo uma doação-marcador feita
+13 min antes, estavam no standby (`docs/evidencias/dr-rpo-verificacao.txt`).
+
 **Comando único:**
 
 ```bash
@@ -141,8 +147,8 @@ Depois de qualquer acionamento: post-mortem sem culpados em até 5 dias úteis (
 
 ## 9. Evidências para o relatório e o vídeo
 
-- [ ] Saída do `bash scripts/dr-standby-up.sh` (1 comando levantando o espelho em us-west-2)
-- [ ] `bash scripts/check-tags.sh us-west-2` (standby com as tags FinOps)
-- [ ] Réplica do banco: `aws rds describe-db-instances --region us-west-2 --query 'DBInstances[].[DBInstanceIdentifier,DBInstanceStatus]'`
-- [ ] Saída do `bash scripts/dr-failover.sh` com o tempo total (RTO medido) e o smoke test
-- [ ] Doação feita antes do failover aparecendo no `GET /donations` do standby (prova do RPO)
+- [x] Saída do `bash scripts/dr-standby-up.sh` (1 comando levantando o espelho em us-west-2)
+- [x] `bash scripts/check-tags.sh us-west-2` (standby com as tags FinOps)
+- [x] Backups replicados (`describe-db-instance-automated-backups`, status `replicating`): `aws rds describe-db-instances --region us-west-2 --query 'DBInstances[].[DBInstanceIdentifier,DBInstanceStatus]'`
+- [x] Saída do `bash scripts/dr-failover.sh` com o tempo total (RTO medido) e o smoke test
+- [x] Doação feita antes do failover aparecendo no `GET /donations` do standby (prova do RPO)
