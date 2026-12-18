@@ -47,6 +47,9 @@ def mem_mi(b):
 
 
 def main():
+    # Windows: o console cp1252 não imprime "→"; força UTF-8 na saída.
+    if hasattr(sys.stdout, "reconfigure"):
+        sys.stdout.reconfigure(encoding="utf-8")
     p = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     p.add_argument("--prom", default="http://localhost:9090")
     p.add_argument("--namespace", default="solidarytech")
