@@ -137,7 +137,7 @@ Os secrets AWS são da conta de **quem está subindo o ambiente** e precisam ser
 | Tipo | Nome | Valor |
 |---|---|---|
 | Variável | `ENABLE_DEPLOY` | `true` (só com a infraestrutura de pé) |
-| Variável | `GITOPS_BRANCH` | `develop` (sem isso o CI escreve na `main`) |
+| Variável | `GITOPS_BRANCH` | ausente ou `main` (o CI escreve nessa branch do repo GitOps; o padrão já é `main`) |
 | Secret | `AWS_ACCESS_KEY_ID`, `AWS_SECRET_ACCESS_KEY`, `AWS_SESSION_TOKEN` | credenciais da sua sessão Academy |
 | Secret | `GITOPS_TOKEN` | PAT com escrita no repo `solidarytech-gitops` |
 

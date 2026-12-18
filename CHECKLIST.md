@@ -80,7 +80,7 @@ Resumo: ✅ Etapas 1 a 8 (código e documentos) · 🔲 Etapa 9 · 🔲 Teste fu
 - [ ] Depois da sessão: post-mortem da falha controlada em `docs/itsm/postmortems/`
 
 **Teste funcional na AWS** (sessão Academy ativa; avisar o grupo, gasta crédito)
-- [x] **Pré-requisitos do GitHub** (`docs/arquitetura/README.md`, seção 7): variáveis `ENABLE_DEPLOY=true` e `GITOPS_BRANCH=develop`; secrets `AWS_*` (renovar a cada sessão) e `GITOPS_TOKEN`. Depois do merge para `main`, trocar `GITOPS_BRANCH`
+- [x] **Pré-requisitos do GitHub** (`docs/arquitetura/README.md`, seção 7): variáveis `ENABLE_DEPLOY=true` e `GITOPS_BRANCH=main (ou sem a variável)`; secrets `AWS_*` (renovar a cada sessão) e `GITOPS_TOKEN`. Depois do merge para `main`, trocar `GITOPS_BRANCH`
 - [x] Falha controlada no `donation-service` (`FAULT_ERROR_PERCENT`, ligada por commit no GitOps). Roteiro em `docs/sre/README.md`, seção 9
 - [x] **Antes de subir:** secrets do GitHub com as credenciais da sua conta (o CI regrava a conta nas imagens e no overlay do standby; ver `docs/arquitetura/README.md`, seção 7)
 - [x] `bash scripts/up.sh primary` e rodar os 3 workflows (Actions → Run workflow) (up.sh primary + 3 workflows verdes)
@@ -93,11 +93,11 @@ Resumo: ✅ Etapas 1 a 8 (código e documentos) · 🔲 Etapa 9 · 🔲 Teste fu
 - [ ] `bash scripts/down.sh standby` e `bash scripts/down.sh primary`
 
 **Etapa 9: Entrega (PDF p.6–7)**
-- [ ] Antes da gravação: merge `develop` → `main` nos dois repos (a banca abre a `main`, que hoje só tem a base do professor) e trocar o `targetRevision` das Applications para `main`
+- [x] Merge `develop` → `main` nos dois repos (a banca abre a `main`, que hoje só tem a base do professor) e trocar o `targetRevision` das Applications para `main`
 - [ ] Apagar os branches já mergeados (`fix/infra-eks-kms`, `feat/ci-devsecops`, `docs/sre-slo`): o grupo trabalha só na `develop`
 - [x] Diagramas: draw.io com ícones AWS (`docs/arquitetura/solidarytech-aws.drawio`, 2 páginas) e 6 fluxos em Mermaid (`docs/arquitetura/README.md`)
 - [x] Prévia do relatório em PDF: `python docs/relatorio/build.py` → `docs/relatorio/relatorio-previa.pdf` (monta a partir dos docs; faltam RMs, link do vídeo e prints)
-- [ ] Vídeo de até 20 min: pitch executivo + demo técnica
+- [ ] Vídeo de até 20 min: pitch executivo + demo técnica (preparação em 1 comando e roteiro minuto a minuto: `docs/video/roteiro.md`)
 - [ ] Relatório PDF: nomes, RMs, usernames, links e as seções SRE, FinOps, Segurança/DR e ITSM/AIOps (o conteúdo está em `docs/sre`, `docs/finops`, `docs/dr` e `docs/itsm`)
 
 ## Regras
