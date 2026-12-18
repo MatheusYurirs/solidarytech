@@ -1,0 +1,29 @@
+------------------------------------------------------------------------------------------------------------------------------------------------------------
+|                                                                       GetResources                                                                       |
++------------+--------------+------------------------------------------------------------------------------------------------------------------------------+
+| CostCenter | Environment  |                                                           Recurso                                                            |
++------------+--------------+------------------------------------------------------------------------------------------------------------------------------+
+|  NGO-Core  |  Production  |  arn:aws:ec2:us-west-2:630334694093:subnet/subnet-0e976e44261d254b0                                                          |
+|  NGO-Core  |  Production  |  arn:aws:ec2:us-west-2:630334694093:vpc/vpc-0ca1d55c0f27b7e54                                                                |
+|  NGO-Core  |  Production  |  arn:aws:sqs:us-west-2:630334694093:solidarytech-donations-dlq                                                               |
+|  NGO-Core  |  Production  |  arn:aws:ec2:us-west-2:630334694093:launch-template/lt-000db7c6c747825bc                                                     |
+|  NGO-Core  |  Production  |  arn:aws:ec2:us-west-2:630334694093:subnet/subnet-05750cc07396424cf                                                          |
+|  NGO-Core  |  Production  |  arn:aws:eks:us-west-2:630334694093:nodegroup/solidarytech-cluster/solidarytech-nodes/acd1452c-b263-4af6-4727-554c39526cce   |
+|  NGO-Core  |  Production  |  arn:aws:ec2:us-west-2:630334694093:instance/i-0979b0fb86ee91512                                                             |
+|  NGO-Core  |  Production  |  arn:aws:ec2:us-west-2:630334694093:route-table/rtb-070d7ec336a571aa7                                                        |
+|  NGO-Core  |  Production  |  arn:aws:ec2:us-west-2:630334694093:vpc-endpoint/vpce-0659affe1e91690c7                                                      |
+|  NGO-Core  |  Production  |  arn:aws:ec2:us-west-2:630334694093:security-group/sg-0402ff1b7afbfedf3                                                      |
+|  NGO-Core  |  Production  |  arn:aws:ec2:us-west-2:630334694093:subnet/subnet-012e5f87cbdedede1                                                          |
+|  NGO-Core  |  Production  |  arn:aws:ec2:us-west-2:630334694093:elastic-ip/eipalloc-07ee7becc3bf5987d                                                    |
+|  NGO-Core  |  Production  |  arn:aws:rds:us-west-2:630334694093:subgrp:solidarytech-db-subnets                                                           |
+|  NGO-Core  |  Production  |  arn:aws:sqs:us-west-2:630334694093:solidarytech-donations                                                                   |
+|  NGO-Core  |  Production  |  arn:aws:dynamodb:us-west-2:630334694093:table/SolidaryTechVolunteers                                                        |
+|  NGO-Core  |  Production  |  arn:aws:s3:::solidarytech-tfstate-630334694093-us-west-2                                                                    |
+|  NGO-Core  |  Production  |  arn:aws:ec2:us-west-2:630334694093:subnet/subnet-0f1b26b495f7b0ff8                                                          |
+|  NGO-Core  |  Production  |  arn:aws:eks:us-west-2:630334694093:cluster/solidarytech-cluster                                                             |
+|  NGO-Core  |  Production  |  arn:aws:ec2:us-west-2:630334694093:natgateway/nat-0f54e75cf85cdc39f                                                         |
+|  NGO-Core  |  Production  |  arn:aws:rds:us-west-2:630334694093:db:solidarytech-ngo-db                                                                   |
+|  NGO-Core  |  Production  |  arn:aws:ec2:us-west-2:630334694093:internet-gateway/igw-02eb56c700ed47868                                                   |
+|  NGO-Core  |  Production  |  arn:aws:ec2:us-west-2:630334694093:route-table/rtb-0ca2e429c27e9612f                                                        |
+|  NGO-Core  |  Production  |  arn:aws:ec2:us-west-2:630334694093:volume/vol-07718df94e5e20662                                                             |
++------------+--------------+------------------------------------------------------------------------------------------------------------------------------+

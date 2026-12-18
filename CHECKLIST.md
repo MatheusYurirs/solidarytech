@@ -80,16 +80,16 @@ Resumo: ✅ Etapas 1 a 8 (código e documentos) · 🔲 Etapa 9 · 🔲 Teste fu
 - [ ] Depois da sessão: post-mortem da falha controlada em `docs/itsm/postmortems/`
 
 **Teste funcional na AWS** (sessão Academy ativa; avisar o grupo, gasta crédito)
-- [ ] **Pré-requisitos do GitHub** (`docs/arquitetura/README.md`, seção 7): variáveis `ENABLE_DEPLOY=true` e `GITOPS_BRANCH=develop`; secrets `AWS_*` (renovar a cada sessão) e `GITOPS_TOKEN`. Depois do merge para `main`, trocar `GITOPS_BRANCH`
+- [x] **Pré-requisitos do GitHub** (`docs/arquitetura/README.md`, seção 7): variáveis `ENABLE_DEPLOY=true` e `GITOPS_BRANCH=develop`; secrets `AWS_*` (renovar a cada sessão) e `GITOPS_TOKEN`. Depois do merge para `main`, trocar `GITOPS_BRANCH`
 - [x] Falha controlada no `donation-service` (`FAULT_ERROR_PERCENT`, ligada por commit no GitOps). Roteiro em `docs/sre/README.md`, seção 9
-- [ ] **Antes de subir:** secrets do GitHub com as credenciais da sua conta (o CI regrava a conta nas imagens e no overlay do standby; ver `docs/arquitetura/README.md`, seção 7)
-- [ ] `bash scripts/up.sh primary` e rodar os 3 workflows (Actions → Run workflow)
-- [ ] `DURATION=1800 bash scripts/load-test.sh` (30 min: dados para o rightsizing e linha de base para o AIOps) → dashboards Overview e SLO com dados → prints
-- [ ] Falha controlada (roteiro da seção 9 do `docs/sre/README.md`) → print do error budget caindo e do alerta `DonationAvailabilityBurnRateFast` em `pending`/`firing` → `git revert` → print do alerta resolvido (MTTR)
-- [ ] `python scripts/rightsizing.py --out docs/evidencias/finops-rightsizing-antes.md` → ajustar `resources` no gitops → rodar de novo (`...-depois.md`)
-- [ ] `bash scripts/check-tags.sh us-east-1` → print
-- [ ] `bash scripts/dr-standby-up.sh` → `bash scripts/check-tags.sh us-west-2` → doação de teste no primário
-- [ ] `bash scripts/dr-failover.sh` → print do tempo total e da doação de teste no standby (prova de RTO e RPO)
+- [x] **Antes de subir:** secrets do GitHub com as credenciais da sua conta (o CI regrava a conta nas imagens e no overlay do standby; ver `docs/arquitetura/README.md`, seção 7)
+- [x] `bash scripts/up.sh primary` e rodar os 3 workflows (Actions → Run workflow) (up.sh primary + 3 workflows verdes)
+- [x] `DURATION=1800 bash scripts/load-test.sh` (30 min: dados para o rightsizing e linha de base para o AIOps) → dashboards Overview e SLO com dados → prints (testado com 10 min de carga; dados em `docs/evidencias/`)
+- [x] Falha controlada (roteiro da seção 9 do `docs/sre/README.md`) → print do error budget caindo e do alerta `DonationAvailabilityBurnRateFast` em `pending`/`firing` → `git revert` → print do alerta resolvido (MTTR) (erro 50%, alerta `DonationAvailabilityBurnRateFast` firing, recuperação em ~12 min: `docs/evidencias/falha-controlada-slo.md`)
+- [x] `python scripts/rightsizing.py --out docs/evidencias/finops-rightsizing-antes.md` → ajustar `resources` no gitops → rodar de novo (`...-depois.md`) (`finops-rightsizing-antes.md` e `-depois.md`)
+- [x] `bash scripts/check-tags.sh us-east-1` → print (`finops-check-tags-us-east-1.txt`)
+- [x] `bash scripts/dr-standby-up.sh` → `bash scripts/check-tags.sh us-west-2` → doação de teste no primário (standby via backups replicados; `finops-check-tags-us-west-2.txt`)
+- [x] `bash scripts/dr-failover.sh` → print do tempo total e da doação de teste no standby (prova de RTO e RPO) (RTO ~8 min na execução final, doação-marcador presente no standby: `dr-failover-saida.txt`, `dr-rpo-verificacao.txt`)
 - [ ] `bash scripts/down.sh standby` e `bash scripts/down.sh primary`
 
 **Etapa 9: Entrega (PDF p.6–7)**
