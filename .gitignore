@@ -4,3 +4,7 @@
 __pycache__/
 *.pyc
 .venv/
+.secrets/
+
+tfplan
+docs/relatorio/relatorio-previa.html

@@ -1,0 +1,189 @@
+################################################################
+#  FAILOVER SolidaryTech -> us-west-2                             #
+#  O donation-db do standby vira o banco PRINCIPAL (sem volta    #
+#  automática: o failback é um novo ciclo, ver docs/dr/README.md)#
+################################################################
+== 1/4 Restaurando o donation-db (point-in-time) (0min12s)
+[0m[1mmodule.platform.module.network.data.aws_availability_zones.available: Reading...[0m[0m
+[0m[1mmodule.platform.data.aws_kms_key.rds: Reading...[0m[0m
+[0m[1mmodule.platform.module.eks.data.aws_iam_role.lab: Reading...[0m[0m
+[0m[1mmodule.platform.module.network.data.aws_region.current: Reading...[0m[0m
+[0m[1mmodule.platform.data.aws_caller_identity.current: Reading...[0m[0m
+[0m[1mmodule.platform.module.network.aws_vpc.main: Refreshing state... [id=vpc-0ca1d55c0f27b7e54][0m
+[0m[1mmodule.platform.module.network.aws_eip.nat: Refreshing state... [id=eipalloc-07ee7becc3bf5987d][0m
+[0m[1mmodule.platform.module.sqs.aws_sqs_queue.dlq: Refreshing state... [id=https://sqs.us-west-2.amazonaws.com/630334694093/solidarytech-donations-dlq][0m
+[0m[1mmodule.platform.module.dynamodb.aws_dynamodb_table.volunteers: Refreshing state... [id=SolidaryTechVolunteers][0m
+[0m[1mmodule.platform.module.network.data.aws_region.current: Read complete after 0s [id=us-west-2][0m
+[0m[1mmodule.platform.module.eks.aws_launch_template.nodes: Refreshing state... [id=lt-000db7c6c747825bc][0m
+[0m[1mmodule.platform.data.aws_caller_identity.current: Read complete after 1s [id=630334694093][0m
+[0m[1mmodule.platform.module.eks.data.aws_iam_role.lab: Read complete after 1s [id=LabRole][0m
+[0m[1mmodule.platform.data.aws_kms_key.rds: Read complete after 1s [id=21f9b55f-55ee-4dfd-afdf-f80e0c816936][0m
+[0m[1mmodule.platform.aws_db_instance_automated_backups_replication.donation[0]: Refreshing state... [id=arn:aws:rds:us-west-2:630334694093:auto-backup:ab-ymdz4nathl7z3cxzn2rj4qlgdhcjtkrhfhcwel2tggomzigti3xzigxczr6udabb][0m
+[0m[1mmodule.platform.module.network.data.aws_availability_zones.available: Read complete after 1s [id=us-west-2][0m
+[0m[1mmodule.platform.module.sqs.aws_sqs_queue.donations: Refreshing state... [id=https://sqs.us-west-2.amazonaws.com/630334694093/solidarytech-donations][0m
+[0m[1mmodule.platform.module.network.aws_internet_gateway.main: Refreshing state... [id=igw-02eb56c700ed47868][0m
+[0m[1mmodule.platform.module.network.aws_subnet.public[1]: Refreshing state... [id=subnet-05750cc07396424cf][0m
+[0m[1mmodule.platform.module.network.aws_subnet.private[1]: Refreshing state... [id=subnet-012e5f87cbdedede1][0m
+[0m[1mmodule.platform.module.network.aws_subnet.private[0]: Refreshing state... [id=subnet-0f1b26b495f7b0ff8][0m
+[0m[1mmodule.platform.module.network.aws_subnet.public[0]: Refreshing state... [id=subnet-0e976e44261d254b0][0m
+[0m[1mmodule.platform.module.network.aws_route_table.public: Refreshing state... [id=rtb-070d7ec336a571aa7][0m
+[0m[1mmodule.platform.aws_db_subnet_group.main: Refreshing state... [id=solidarytech-db-subnets][0m
+[0m[1mmodule.platform.module.network.aws_route_table_association.public[0]: Refreshing state... [id=rtbassoc-0e80674f28abd964d][0m
+[0m[1mmodule.platform.module.network.aws_route_table_association.public[1]: Refreshing state... [id=rtbassoc-0098c45ddb092836f][0m
+[0m[1mmodule.platform.module.network.aws_nat_gateway.main: Refreshing state... [id=nat-0f54e75cf85cdc39f][0m
+[0m[1mmodule.platform.module.eks.aws_eks_cluster.main: Refreshing state... [id=solidarytech-cluster][0m
+[0m[1mmodule.platform.module.network.aws_route_table.private: Refreshing state... [id=rtb-0ca2e429c27e9612f][0m
+[0m[1mmodule.platform.module.network.aws_route_table_association.private[0]: Refreshing state... [id=rtbassoc-00bd9416759d9d91e][0m
+[0m[1mmodule.platform.module.network.aws_route_table_association.private[1]: Refreshing state... [id=rtbassoc-0dd461b6de441966c][0m
+[0m[1mmodule.platform.module.network.aws_vpc_endpoint.s3: Refreshing state... [id=vpce-0659affe1e91690c7][0m
+[0m[1mmodule.platform.module.eks.aws_eks_node_group.main: Refreshing state... [id=solidarytech-cluster:solidarytech-nodes][0m
+[0m[1mmodule.platform.module.donation_db[0].aws_security_group.db: Refreshing state... [id=sg-04ab2923eb8e4b363][0m
+[0m[1mmodule.platform.module.ngo_db.aws_security_group.db: Refreshing state... [id=sg-0402ff1b7afbfedf3][0m
+[0m[1mmodule.platform.module.ngo_db.aws_db_instance.this: Refreshing state... [id=db-SEUUWTO4VALXY3C4ZU7JYYAK5A][0m
+[0m[1mmodule.platform.module.donation_db[0].aws_db_instance.this: Refreshing state... [id=db-3G4HOWDI7I5QTXI4556XBJDNLY][0m
+
+[0m[1m[32mNo changes.[0m[1m Your infrastructure matches the configuration.[0m
+
+[0mTerraform has compared your real infrastructure against your configuration
+and found no differences, so no changes are needed.
+Releasing state lock. This may take a few moments...
+[0m[1m[32m
+Apply complete! Resources: 0 added, 0 changed, 0 destroyed.[0m
+[0m[1m[32m
+Outputs:
+
+[0mdonation_db_endpoint = "solidarytech-donation-db.cnhyhpudbcgc.us-west-2.rds.amazonaws.com"
+donation_db_is_replica = false
+donation_db_source_arn = "arn:aws:rds:us-east-1:630334694093:db:solidarytech-donation-db"
+dynamodb_table = "SolidaryTechVolunteers"
+eks_cluster_name = "solidarytech-cluster"
+ngo_db_endpoint = "solidarytech-ngo-db.cnhyhpudbcgc.us-west-2.rds.amazonaws.com"
+sqs_url = "https://sqs.us-west-2.amazonaws.com/630334694093/solidarytech-donations"
+✓ donation-db restaurado: available	2026-12-18T19:22:20+00:00
+== 2/4 Escalando nós para 3 (0min48s)
+== 3/4 GitOps no standby (1min05s)
+== 1/5 kubeconfig (standby, us-west-2)
+NAME                                        STATUS   ROLES    AGE     VERSION
+ip-10-1-10-44.us-west-2.compute.internal    Ready    <none>   75m     v1.35.11-eks-609cc31
+ip-10-1-11-144.us-west-2.compute.internal   Ready    <none>   4m28s   v1.35.11-eks-609cc31
+ip-10-1-11-49.us-west-2.compute.internal    Ready    <none>   4m26s   v1.35.11-eks-609cc31
+== 2/5 ArgoCD 10.20.2
+Release "argocd" has been upgraded. Happy Helming!
+NAME: argocd
+LAST DEPLOYED: Fri Dec 18 16:27:56 2026
+NAMESPACE: argocd
+STATUS: deployed
+REVISION: 2
+DESCRIPTION: Upgrade complete
+TEST SUITE: None
+NOTES:
+In order to access the server UI you have the following options:
+
+1. kubectl port-forward service/argocd-server -n argocd 8080:443
+
+    and then open the browser on http://localhost:8080 and accept the certificate
+
+2. enable ingress in the values file `server.ingress.enabled` and either
+      - Add the annotation for ssl passthrough: https://argo-cd.readthedocs.io/en/stable/operator-manual/ingress/#option-1-ssl-passthrough
+      - Set the `configs.params."server.insecure"` in the values file and terminate SSL at your ingress: https://argo-cd.readthedocs.io/en/stable/operator-manual/ingress/#option-2-multiple-ingress-objects-and-hosts
+
+
+After reaching the UI the first time you can login with username: admin and the random password generated during the installation. You can find the password by running:
+
+kubectl -n argocd get secret argocd-initial-admin-secret -o jsonpath="{.data.password}" | base64 -d
+
+(You should delete the initial secret afterwards as suggested by the Getting Started Guide: https://argo-cd.readthedocs.io/en/stable/getting_started/#4-login-using-the-cli)
+== 3/5 Credencial do repo GitOps
+Repo público: credencial desnecessária.
+== 4/5 Namespace e Secrets dos serviços
+namespace/solidarytech unchanged
+secret/ngo-service-env unchanged
+secret/donation-service-env unchanged
+secret/volunteer-service-env unchanged
+namespace/observability unchanged
+secret/newrelic-license created
+secret/grafana-admin created
+== 5/5 Application raiz (app-of-apps)
+Warning: metadata.finalizers: "resources-finalizer.argocd.argoproj.io": prefer a domain-qualified finalizer name including a path (/) to avoid accidental conflicts with other finalizer writers
+application.argoproj.io/solidarytech-root created
+>>> Aguardando as 13 Applications (até 10 min)...
+NAME                   SYNC STATUS   HEALTH STATUS
+observability-config   OutOfSync     Healthy
+solidarytech-root      OutOfSync     Healthy
+NAME                   SYNC STATUS   HEALTH STATUS
+donation-service       OutOfSync     Healthy
+grafana                Synced        Progressing
+ingress-nginx          Synced        Progressing
+loki                   Synced        Progressing
+metrics-server         Synced        Progressing
+ngo-service            OutOfSync     Healthy
+observability-config   Synced        Healthy
+otel-collector         Synced        Progressing
+otel-logs              Synced        Progressing
+prometheus             Synced        Progressing
+solidarytech-common    Synced        Progressing
+solidarytech-root      Synced        Healthy
+volunteer-service      Synced        Progressing
+NAME                   SYNC STATUS   HEALTH STATUS
+donation-service       Synced        Progressing
+grafana                Synced        Progressing
+ingress-nginx          Synced        Healthy
+loki                   Synced        Progressing
+metrics-server         Synced        Healthy
+ngo-service            Synced        Progressing
+observability-config   Synced        Healthy
+otel-collector         Synced        Healthy
+otel-logs              Synced        Healthy
+prometheus             Synced        Progressing
+solidarytech-common    Synced        Healthy
+solidarytech-root      Synced        Healthy
+volunteer-service      Synced        Healthy
+NAME                   SYNC STATUS   HEALTH STATUS
+donation-service       Synced        Healthy
+grafana                Synced        Progressing
+ingress-nginx          Synced        Healthy
+loki                   Synced        Healthy
+metrics-server         Synced        Healthy
+ngo-service            Synced        Healthy
+observability-config   Synced        Healthy
+otel-collector         Synced        Healthy
+otel-logs              Synced        Healthy
+prometheus             Synced        Healthy
+solidarytech-common    Synced        Healthy
+solidarytech-root      Synced        Healthy
+volunteer-service      Synced        Healthy
+NAME                   SYNC STATUS   HEALTH STATUS
+donation-service       Synced        Healthy
+grafana                Synced        Healthy
+ingress-nginx          Synced        Healthy
+loki                   Synced        Healthy
+metrics-server         Synced        Healthy
+ngo-service            Synced        Healthy
+observability-config   Synced        Healthy
+otel-collector         Synced        Healthy
+otel-logs              Synced        Healthy
+prometheus             Synced        Healthy
+solidarytech-common    Synced        Healthy
+solidarytech-root      Synced        Healthy
+volunteer-service      Synced        Healthy
+
+================================================================
+Ingress (NLB): http://a11a7149e56b24d1dbfd2ff051f87818-99d10cbd44635de0.elb.us-west-2.amazonaws.com/ngos | /donations | /volunteers/<ngo_id>
+ArgoCD UI:     kubectl -n argocd port-forward svc/argocd-server 8080:443  ->  https://localhost:8080
+Senha admin:   kubectl -n argocd get secret argocd-initial-admin-secret -o jsonpath='{.data.password}' | base64 -d
+Grafana:       kubectl -n observability port-forward svc/grafana 3000:80  ->  http://localhost:3000
+               usuário admin, senha em .secrets/grafana_admin_password
+Prometheus:    kubectl -n observability port-forward svc/prometheus-server 9090:80
+
+Obs.: até o 1º CI com ENABLE_DEPLOY=true, os pods ficam em ImagePullBackOff (imagem placeholder).
+      Rode os 3 workflows (Actions > Run workflow, branch main ou develop) para publicar as imagens.
+== 4/4 Smoke test (6min14s)
+GET  /donations -> 200
+POST /donations -> 201
+
+================================================================
+FAILOVER CONCLUÍDO em 8min06s  (meta de RTO: 60 min, docs/dr/README.md)
+Novo endpoint: http://a11a7149e56b24d1dbfd2ff051f87818-99d10cbd44635de0.elb.us-west-2.amazonaws.com   -> atualizar o DNS/divulgação para as ONGs
+Print desta tela = evidência do RTO medido.
+================================================================
+exit=0

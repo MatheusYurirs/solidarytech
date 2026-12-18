@@ -1,0 +1,43 @@
+----------------------------------------------------------------------------------------------------------------------------------------------------------------------
+|                                                                            GetResources                                                                            |
++------------+--------------+----------------------------------------------------------------------------------------------------------------------------------------+
+| CostCenter | Environment  |                                                                Recurso                                                                 |
++------------+--------------+----------------------------------------------------------------------------------------------------------------------------------------+
+|  NGO-Core  |  Production  |  arn:aws:ec2:us-east-1:630334694093:subnet/subnet-0c0fe2d511691a80f                                                                    |
+|  NGO-Core  |  Production  |  arn:aws:ecr:us-east-1:630334694093:repository/solidarytech/volunteer-service                                                          |
+|  NGO-Core  |  Production  |  arn:aws:eks:us-east-1:630334694093:nodegroup/solidarytech-cluster/solidarytech-nodes/96d144ac-42a4-17ad-6fcf-e324e542446b             |
+|  NGO-Core  |  Production  |  arn:aws:ec2:us-east-1:630334694093:volume/vol-0e34932e2daae7fd6                                                                       |
+|  NGO-Core  |  Production  |  arn:aws:ec2:us-east-1:630334694093:vpc/vpc-076556bfea9bb3840                                                                          |
+|  NGO-Core  |  Production  |  arn:aws:ec2:us-east-1:630334694093:subnet/subnet-08955b7c5f7da57e6                                                                    |
+|  NGO-Core  |  Production  |  arn:aws:elasticloadbalancing:us-east-1:630334694093:targetgroup/k8s-ingressn-ingressn-51566eb87f/71b7d086f534439f                     |
+|  NGO-Core  |  Production  |  arn:aws:elasticloadbalancing:us-east-1:630334694093:listener/net/a8aec99deef1f46ea8782e118a38fed1/da6a4197394ae45b/98c78f36a2f8d54e   |
+|  NGO-Core  |  Production  |  arn:aws:ec2:us-east-1:630334694093:natgateway/nat-0502053161c5dfd04                                                                   |
+|  NGO-Core  |  Production  |  arn:aws:ec2:us-east-1:630334694093:subnet/subnet-0340fcae63e829f26                                                                    |
+|  NGO-Core  |  Production  |  arn:aws:ec2:us-east-1:630334694093:volume/vol-0a3c5c32e1343dcea                                                                       |
+|  NGO-Core  |  Production  |  arn:aws:rds:us-east-1:630334694093:db:solidarytech-ngo-db                                                                             |
+|  NGO-Core  |  Production  |  arn:aws:rds:us-east-1:630334694093:db:solidarytech-donation-db                                                                        |
+|  NGO-Core  |  Production  |  arn:aws:ec2:us-east-1:630334694093:instance/i-0befcd3a3b3eaf26d                                                                       |
+|  NGO-Core  |  Production  |  arn:aws:ec2:us-east-1:630334694093:internet-gateway/igw-00d0d3b8a45428abe                                                             |
+|  NGO-Core  |  Production  |  arn:aws:ec2:us-east-1:630334694093:subnet/subnet-0ce252d64bd1e1ac3                                                                    |
+|  NGO-Core  |  Production  |  arn:aws:sqs:us-east-1:630334694093:solidarytech-donations                                                                             |
+|  NGO-Core  |  Production  |  arn:aws:ec2:us-east-1:630334694093:instance/i-0774e2087ee9b6353                                                                       |
+|  NGO-Core  |  Production  |  arn:aws:ec2:us-east-1:630334694093:instance/i-0b41722874c5c1873                                                                       |
+|  NGO-Core  |  Production  |  arn:aws:ec2:us-east-1:630334694093:security-group/sg-09514f3d7b3f4617d                                                                |
+|  NGO-Core  |  Production  |  arn:aws:s3:::solidarytech-tfstate-630334694093-us-east-1                                                                              |
+|  NGO-Core  |  Production  |  arn:aws:ec2:us-east-1:630334694093:launch-template/lt-0245f6e0ab3e452f7                                                               |
+|  NGO-Core  |  Production  |  arn:aws:ec2:us-east-1:630334694093:volume/vol-0012784df7ab6e08d                                                                       |
+|  NGO-Core  |  Production  |  arn:aws:ec2:us-east-1:630334694093:vpc-endpoint/vpce-0cc0811cc4bf6a856                                                                |
+|  NGO-Core  |  Production  |  arn:aws:ecr:us-east-1:630334694093:repository/solidarytech/donation-service                                                           |
+|  NGO-Core  |  Production  |  arn:aws:elasticloadbalancing:us-east-1:630334694093:loadbalancer/net/a8aec99deef1f46ea8782e118a38fed1/da6a4197394ae45b                |
+|  NGO-Core  |  Production  |  arn:aws:elasticloadbalancing:us-east-1:630334694093:targetgroup/k8s-ingressn-ingressn-41b24475fa/3d1343b496a68a50                     |
+|  NGO-Core  |  Production  |  arn:aws:ec2:us-east-1:630334694093:route-table/rtb-0aa338a94cb4f1063                                                                  |
+|  NGO-Core  |  Production  |  arn:aws:ec2:us-east-1:630334694093:security-group/sg-0454d0813ba301520                                                                |
+|  NGO-Core  |  Production  |  arn:aws:eks:us-east-1:630334694093:cluster/solidarytech-cluster                                                                       |
+|  NGO-Core  |  Production  |  arn:aws:elasticloadbalancing:us-east-1:630334694093:listener/net/a8aec99deef1f46ea8782e118a38fed1/da6a4197394ae45b/cc2c2e5756fc8afb   |
+|  NGO-Core  |  Production  |  arn:aws:sqs:us-east-1:630334694093:solidarytech-donations-dlq                                                                         |
+|  NGO-Core  |  Production  |  arn:aws:dynamodb:us-east-1:630334694093:table/SolidaryTechVolunteers                                                                  |
+|  NGO-Core  |  Production  |  arn:aws:ec2:us-east-1:630334694093:elastic-ip/eipalloc-0d1a142721acdcd2d                                                              |
+|  NGO-Core  |  Production  |  arn:aws:ec2:us-east-1:630334694093:route-table/rtb-0d56c2f934408077c                                                                  |
+|  NGO-Core  |  Production  |  arn:aws:ecr:us-east-1:630334694093:repository/solidarytech/ngo-service                                                                |
+|  NGO-Core  |  Production  |  arn:aws:rds:us-east-1:630334694093:subgrp:solidarytech-db-subnets                                                                     |
++------------+--------------+----------------------------------------------------------------------------------------------------------------------------------------+
